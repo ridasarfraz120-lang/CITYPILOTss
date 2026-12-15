@@ -220,3 +220,51 @@ def sampling_vs_exact(model, sizes=(1000, 100000), repeats=30, seed=11):
             rows.append({"query": label, "n": n, "exact": ex, "estimate": est, "abs_error": None if est is None else abs(est - ex), "accepted": one["accepted"],
                          "mean_abs_error": float(np.mean(errs)) if errs else None})
     return rows
+
+
+# ---------------------------------------------------------------- live run (streamed, one event per step) ----
+SAMPLE_STEPS = (100, 300, 1000, 3000, 10000, 30000, 100000)
+LEARN_STEPS = (250, 500, 1000, 2000, 4000)
+
+
+def stream_query(model, query, evidence, state, sizes=SAMPLE_STEPS, seed=3):
+    """Rejection sampling with a growing number of samples. Yields the running estimate next to the exact answer, so the page can show it settle."""
+    ex = model.exact(query, evidence)[state]
+    yield {"event": "exact", "exact": ex, "state": state}
+    for n in sizes:
+        r = model.rejection(query, evidence, n, seed=seed)
+        est = r["estimate"][state] if r["estimate"] else None
+        yield {"event": "step", "n": n, "estimate": est, "accepted": r["accepted"], "exact": ex, "error": None if est is None else abs(est - ex)}
+    yield {"event": "query_done"}
+
+
+def stream_risk(model, repeats=30, seed=11):
+    """The whole Task 3 run, streamed: learn the tables by counting, answer the questions exactly, check every one by rejection sampling, explaining away, then the repeated-sampling table row by row."""
+    t0 = time.time(); causes = model.causes
+    yield {"event": "start", "records": model.n_records, "nodes": len(model.order), "queries": len(standard_queries(model)), "repeats": repeats}
+    # 1. learning by counting: the same tables, learned from more and more simulated deliveries
+    probe = ("P(Delay=yes | Weather=rain, RushHour=yes)", "Delay", {"Weather": "rain", "Rush": "yes"}, "yes")
+    for n in LEARN_STEPS:
+        m = RiskModel(causes).learn(n=n, seed=7)
+        yield {"event": "learn", "n": n, "total": LEARN_STEPS[-1], "label": probe[0], "p": m.exact(probe[1], probe[2])[probe[3]], "delay_rate": float(m.counts["Delay"].sum(axis=tuple(range(m.counts["Delay"].ndim - 1)))[1] / n) if m.counts["Delay"].ndim else None}
+    # 2. every standard question: exact first, then the sampling estimate settling towards it
+    for qi, (label, q, ev, st) in enumerate(standard_queries(model)):
+        yield {"event": "query", "i": qi, "label": label}
+        for e in stream_query(model, q, ev, st):
+            yield {**e, "i": qi, "label": label} if e["event"] != "query_done" else {"event": "query_done", "i": qi}
+    # 3. explaining away
+    ea = explaining_away(model)
+    yield {"event": "explain", "ea": ea}
+    # 4. repeated sampling: one row per (query, sample size), filled repeat by repeat
+    for label, q, ev, state in standard_queries(model):
+        ex = model.exact(q, ev)[state]
+        for n in (1000, 100000):
+            one = model.rejection(q, ev, n, seed=seed); est = one["estimate"][state] if one["estimate"] else None
+            errs = []
+            for k in range(repeats):
+                r = model.rejection(q, ev, n, seed=seed + 1 + k)
+                if r["estimate"]: errs.append(abs(r["estimate"][state] - ex))
+                if k % 5 == 4 or k == repeats - 1:
+                    yield {"event": "row", "query": label, "n": n, "exact": ex, "estimate": est, "abs_error": None if est is None else abs(est - ex), "accepted": one["accepted"],
+                           "mean_abs_error": float(np.mean(errs)) if errs else None, "k": k + 1, "repeats": repeats}
+    yield {"event": "done", "ms": int((time.time() - t0) * 1000)}

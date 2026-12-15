@@ -279,3 +279,29 @@ def run_request(instance, req, llm, use_validation, seed=0):
     graph = build_graph(llm, ctx, use_validation)
     final = graph.invoke({"request": text, "level": level, "trace": [], "retries": 0, "step": 0, "tool_calls": 0, "invalid": [], "feedback": ""}, {"recursion_limit": 40})
     return ctx, final
+
+
+# =====================================================================================================================
+# 6. THE REAL GRAPH - what build_graph produced, read back from the compiled LangGraph object (shown on the LLM Agent page)
+# =====================================================================================================================
+BUILD_STEPS = [
+    {"code": "g = StateGraph(AgentState)", "note": "an empty graph whose state is the AgentState dictionary"},
+    {"code": 'g.add_node("think", think)', "note": "node: ask the LLM for the next tool call"},
+    {"code": 'g.add_node("validate", validate)', "note": "node: check the call before it runs"},
+    {"code": 'g.add_node("act", act)', "note": "node: run the real Python tool"},
+    {"code": 'g.add_edge(START, "think")', "note": "the run starts at think"},
+    {"code": 'g.add_edge("think", "validate")', "note": "every LLM call is checked"},
+    {"code": 'g.add_conditional_edges("validate", route, {"act", "think", "abort": END})', "note": "valid: act. Rejected: back to think. Rejected 3 times: stop"},
+    {"code": 'g.add_conditional_edges("act", route, {"think", "end": END})', "note": "after a tool: think again, or end on final_answer"},
+    {"code": "graph = g.compile()", "note": "LangGraph checks the wiring and returns the runnable graph"},
+]
+
+
+def describe_graph(graph):
+    """Nodes and edges of the compiled graph (graph.get_graph()), plus its Mermaid text. Conditional edges carry the route name as label."""
+    g = graph.get_graph()
+    nodes = [{"id": k, "name": getattr(v, "name", k)} for k, v in g.nodes.items()]
+    edges = [{"from": e.source, "to": e.target, "conditional": bool(getattr(e, "conditional", False)), "label": (e.data if isinstance(getattr(e, "data", None), str) else None)} for e in g.edges]
+    try: mermaid = g.draw_mermaid()
+    except Exception: mermaid = None
+    return {"nodes": nodes, "edges": edges, "mermaid": mermaid, "build": BUILD_STEPS, "state_fields": list(AgentState.__annotations__)}

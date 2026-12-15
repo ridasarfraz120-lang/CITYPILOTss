@@ -269,6 +269,35 @@ def risk_query(req: RiskQueryReq):
     return stamped(out)
 
 
+@router.get("/api/tower/risk/run")
+def risk_run(repeats: int = 30):
+    """Streams Task 3 live (one JSON line per step): learning by counting, each exact answer with its sampling estimate settling, explaining away, then the repeated-sampling table."""
+    import json
+    from fastapi.responses import StreamingResponse
+    m = tower().model; repeats = max(5, min(50, repeats))
+
+    def gen():
+        try:
+            for e in R.stream_risk(m, repeats=repeats): yield json.dumps(e) + "\n"
+        except Exception as e: yield json.dumps({"event": "error", "message": f"{type(e).__name__}: {e}"}) + "\n"
+    return StreamingResponse(gen(), media_type="application/x-ndjson", headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
+
+
+@router.get("/api/tower/risk/ask/run")
+def risk_ask_run(evidence: str = "{}", query: str = "Delay", state: str = "yes", seed: int = 3):
+    """Streams one question of the page: the exact answer, then rejection sampling with 100, 300, ... 100,000 samples, so the estimate can be watched settling."""
+    import json
+    from fastapi.responses import StreamingResponse
+    m = tower().model
+
+    def gen():
+        try:
+            ev = {k: v for k, v in (json.loads(evidence) or {}).items() if v}
+            for e in R.stream_query(m, query, ev, state, seed=seed): yield json.dumps(e) + "\n"
+        except Exception as e: yield json.dumps({"event": "error", "message": f"could not answer: {e}"}) + "\n"
+    return StreamingResponse(gen(), media_type="application/x-ndjson", headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
+
+
 @router.get("/api/tower/risk/map")
 def risk_map():
     t = tower(); return stamped({"situation": t.situation(), "lambda": t.settings["risk_factor"]})
@@ -280,6 +309,45 @@ def run_one_day(req: DayReq):
     t = tower(); cfg = req.config if req.config in SIM.CONFIGS else "C2"
     r = SIM.run_day(t.inst, t.settings, t.model, req.seed, cfg, events=req.events, record=True, L=t.L, base_planner=t.planner)
     return stamped(r)
+
+
+@router.get("/api/tower/day/run")
+def day_run(config: str = "C2", seed: int = 100, events: bool = True):
+    """Streams one simulated day slot by slot: scheduled -> slot 0 ... slot S-1 (runs driven, deliveries so far, disruptions that fired) -> done (the full recorded day, as /api/tower/day)."""
+    import json
+    from fastapi.responses import StreamingResponse
+    t = tower(); cfg = config if config in SIM.CONFIGS else "C2"
+    dump = lambda e: json.dumps(to_py(e)) + "\n"
+
+    def gen():
+        def work(progress): return SIM.run_day(t.inst, t.settings, t.model, seed, cfg, events=events, record=True, L=t.L, base_planner=t.planner, on_slot=progress)
+        for ev in _threaded(work):
+            if ev["event"] == "_error": yield dump({"event": "error", "message": ev["message"]}); return
+            if ev["event"] == "_result": yield dump({"event": "done", "day": stamped(ev["result"])}); return
+            yield dump(ev)
+    return StreamingResponse(gen(), media_type="application/x-ndjson", headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
+
+
+@router.get("/api/tower/compare/run")
+def compare_run(days: int = 10, events: bool = True):
+    """Streams the C0 / C1 / C2 comparison day by day: after each day the table and the paired differences of the days so far, then the full result."""
+    import json
+    from fastapi.responses import StreamingResponse
+    t = tower(); days = max(5, min(30, days))
+    dump = lambda e: json.dumps(to_py(e)) + "\n"
+
+    def gen():
+        t0 = time.time()
+        yield dump({"event": "start", "days": days, "lambda": t.settings["risk_factor"]})
+        def work(progress):
+            return SIM.compare(t.inst, t.settings, t.model, days=days, seed=100, events=events, on_day=lambda d, rows, table, paired: progress({"event": "day", "d": d, "n": days, "rows": rows, "table": table, "paired": paired}))
+        for ev in _threaded(work):
+            if ev["event"] == "_error": yield dump({"event": "error", "message": ev["message"]}); return
+            if ev["event"] == "_result":
+                res = ev["result"]; res["seconds"] = round(time.time() - t0, 1); res["stamp"] = D.stamp(t.inst); _CACHE[(get_key(), "compare")] = res
+                yield dump({"event": "done", "result": res}); return
+            yield dump(ev)
+    return StreamingResponse(gen(), media_type="application/x-ndjson", headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
 
 
 def _compare_job(days, events):
