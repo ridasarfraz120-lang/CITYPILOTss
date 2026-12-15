@@ -39,6 +39,7 @@ def agent_tools():
     return {"tools": tools, "system_prompt": L.system_prompt()}
 
 
+<<<<<<< HEAD
 @router.get("/api/agent/graph")
 def agent_graph():
     """The real LangGraph graph: the build steps and the nodes/edges read back from the compiled graph."""
@@ -47,6 +48,8 @@ def agent_graph():
     return {**L.langgraph_agent.describe_graph(g), "compile_ms": round((_t.time() - t0) * 1000, 1)}
 
 
+=======
+>>>>>>> origin/main
 @router.post("/api/agent/stream")
 def agent_stream(req: DispatchReq):
     """Runs ONE request through the LangGraph agent and streams every step as it happens (NDJSON): llm_wait -> llm_reply -> validation -> tool -> ... -> done."""
@@ -64,8 +67,12 @@ def agent_stream(req: DispatchReq):
         def worker():
             try:
                 ctx = L.Context(inst, 0); llm.start(req.level, req.request, ctx.n_stops)
+<<<<<<< HEAD
                 _c0 = _t.time(); graph = L.build_graph(llm, ctx, req.validation)
                 q.put(line(event="compile", compile_ms=round((_t.time() - _c0) * 1000, 1), **L.langgraph_agent.describe_graph(graph)))
+=======
+                graph = L.build_graph(llm, ctx, req.validation)
+>>>>>>> origin/main
                 st = {"request": req.request, "level": req.level, "trace": [], "retries": 0, "step": 0, "tool_calls": 0, "invalid": [], "feedback": ""}
                 q.put(line(event="start", request=req.request, n_stops=ctx.n_stops, validation=req.validation, mode=mode, model=(req.llm.model if req.llm else None)))
                 clock = {"t": _t.time(), "t0": _t.time()}

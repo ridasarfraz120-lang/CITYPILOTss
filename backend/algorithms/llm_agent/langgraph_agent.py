@@ -279,6 +279,7 @@ def run_request(instance, req, llm, use_validation, seed=0):
     graph = build_graph(llm, ctx, use_validation)
     final = graph.invoke({"request": text, "level": level, "trace": [], "retries": 0, "step": 0, "tool_calls": 0, "invalid": [], "feedback": ""}, {"recursion_limit": 40})
     return ctx, final
+<<<<<<< HEAD
 
 
 # =====================================================================================================================
@@ -305,3 +306,5 @@ def describe_graph(graph):
     try: mermaid = g.draw_mermaid()
     except Exception: mermaid = None
     return {"nodes": nodes, "edges": edges, "mermaid": mermaid, "build": BUILD_STEPS, "state_fields": list(AgentState.__annotations__)}
+=======
+>>>>>>> origin/main

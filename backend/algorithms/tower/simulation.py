@@ -20,10 +20,13 @@ def rush_slots(S):
     return {a, min(S - 1, a + 1), b, min(S - 1, b + 1)}
 
 
+<<<<<<< HEAD
 class RunStopped(Exception):
     """Raised inside a live run when the page closes the stream."""
 
 
+=======
+>>>>>>> origin/main
 class World:
     """What really happens on a day: weather, rush hour, zone conditions per slot, events. Same seed = same world for every configuration."""
     def __init__(self, inst, settings, seed, events=True):
@@ -99,7 +102,11 @@ def _slot_risk(model, world, settings, known_from=0):
     return out
 
 
+<<<<<<< HEAD
 def run_day(inst, settings, model, seed, config="C2", events=True, record=False, L=None, base_planner=None, rival_on=True, n_parcels=None, on_slot=None):
+=======
+def run_day(inst, settings, model, seed, config="C2", events=True, record=False, L=None, base_planner=None, rival_on=True, n_parcels=None):
+>>>>>>> origin/main
     t_start = time.perf_counter()
     base = base_planner or Planner(inst); L = L or slot_length(inst, base); S = settings["time_slots"]; V = settings["vehicles"]
     depot = tuple(inst["start_cell"]); world = World(inst, settings, seed, events); zg = zone_grid(base.rows, base.cols)
@@ -115,10 +122,15 @@ def run_day(inst, settings, model, seed, config="C2", events=True, record=False,
     sched0 = {pid: list(v) for pid, v in assign.items()}
     prng = random.Random(f"{seed}|exec")
     pending_events = list(world.events)
+<<<<<<< HEAD
     if on_slot and on_slot({"event": "scheduled", "config": config, "slots": S, "parcels": len(parcels), "L": L, "parcel_list": parcels, "weather": "rain" if world.base_weather else "clear", "csp": csp_info, "planned_events": [{"event": e["event"], "slot": e["slot"]} for e in world.events]}): raise RunStopped()
 
     for s in range(S):
         n_ev0, n_tr0 = len(event_log), len(runs_trace)
+=======
+
+    for s in range(S):
+>>>>>>> origin/main
         # ---- disruption events that fire at the start of this slot ----
         while pending_events and pending_events[0]["slot"] == s:
             ev = pending_events.pop(0); name = ev["event"]; info = {"event": name, "slot": s, "text": EVENTS[name]}
@@ -173,10 +185,13 @@ def run_day(inst, settings, model, seed, config="C2", events=True, record=False,
             rank += 1
             rr = random.Random(f"{seed}|run|{v}|{s}")
             clock[v] = _execute_run(inst, settings, planner, base, closed, v, plist, start, s, L, world, results, done, stats, rr, rival_type, rdepth, slip, depot, zg, record, runs_trace, rival_on)
+<<<<<<< HEAD
         if on_slot:
             fin = [r for r in results.values() if r.get("status") in ("on_time", "late")]
             if on_slot({"event": "slot", "slot": s, "slots": S, "config": config, "events": event_log[n_ev0:], "runs": runs_trace[n_tr0:] if record else [], "rush": bool(world.rush[s]), "weather": "rain" if world.weather_at(s) else "clear",
                         "delivered": len(fin), "on_time": sum(1 for r in fin if r["status"] == "on_time"), "parcels": len(parcels), "cost": round(stats["cost"], 1), "interceptions": stats["interceptions"], "slips": stats["slips"], "replans": stats["replans"]}): raise RunStopped()
+=======
+>>>>>>> origin/main
 
     total = len(parcels); ontime = sum(1 for p in parcels if results.get(p["id"], {}).get("status") == "on_time")
     for p in parcels:
@@ -267,8 +282,17 @@ def mean_ci(xs, clip=None):
     return [round(m, 4), round(lo, 4), round(hi, 4)]
 
 
+<<<<<<< HEAD
 def summarise(rows, days):
     """The comparison table and the paired differences for the days finished so far (rows: config -> list of day results)."""
+=======
+def compare(inst, settings, model, days=10, seed=100, events=True, progress=None):
+    base = Planner(inst); L = slot_length(inst, base); rows = {c: [] for c in CONFIGS}
+    for d in range(days):
+        for c in CONFIGS:
+            rows[c].append(run_day(inst, settings, model, seed + d, c, events=events, L=L, base_planner=base))
+            if progress: progress(d, c)
+>>>>>>> origin/main
     table = {}
     for c, rs in rows.items():
         table[c] = {"label": CONFIGS[c], "days": days, "on_time_rate": mean_ci([r["on_time_rate"] for r in rs], (0, 1)), "route_cost": mean_ci([r["route_cost"] for r in rs]),
@@ -277,6 +301,7 @@ def summarise(rows, days):
     paired = {}
     for a, b in (("C0", "C1"), ("C1", "C2"), ("C0", "C2")):
         paired[f"{b} - {a}"] = {k: mean_ci([rows[b][i][k] - rows[a][i][k] for i in range(days)]) for k in ("on_time_rate", "route_cost", "interceptions")}
+<<<<<<< HEAD
     return table, paired
 
 
@@ -299,3 +324,7 @@ def compare(inst, settings, model, days=10, seed=100, events=True, progress=None
             if on_day(d, {c: day_row(rows[c][d]) for c in CONFIGS}, table, paired): raise RunStopped()
     table, paired = summarise(rows, days)
     return {"table": table, "paired": paired, "days": [[day_row(r) for r in rows[c]] for c in CONFIGS], "lambda": settings["risk_factor"], "seconds": None}
+=======
+    return {"table": table, "paired": paired, "days": [[{k: r[k] for k in ("config", "seed", "on_time_rate", "route_cost", "interceptions", "slips", "replans", "late", "rejected", "unserved", "weather")} | {"events": [e["event"] for e in r["events"]]} for r in rows[c]] for c in CONFIGS],
+            "lambda": settings["risk_factor"], "seconds": None}
+>>>>>>> origin/main

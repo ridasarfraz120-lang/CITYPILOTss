@@ -220,6 +220,7 @@ def sampling_vs_exact(model, sizes=(1000, 100000), repeats=30, seed=11):
             rows.append({"query": label, "n": n, "exact": ex, "estimate": est, "abs_error": None if est is None else abs(est - ex), "accepted": one["accepted"],
                          "mean_abs_error": float(np.mean(errs)) if errs else None})
     return rows
+<<<<<<< HEAD
 
 
 # ---------------------------------------------------------------- live run (streamed, one event per step) ----
@@ -238,7 +239,15 @@ def stream_query(model, query, evidence, state, sizes=SAMPLE_STEPS, seed=3):
     yield {"event": "query_done"}
 
 
-def stream_risk(model, repeats=30, seed=11):
+def _zone_updates(m, situations):
+    """Per-zone delay risk from the model learned so far, for the situation of the map and for the route example, so both maps change while the tables are counted."""
+    if not situations: return {}
+    out = {}
+    for key, (w, r, zs) in situations.items(): out[key] = [round(float(x), 3) for x in m.zone_risk(w, r, zs)]
+    return out
+
+
+def stream_risk(model, repeats=30, seed=11, situations=None):
     """The whole Task 3 run, streamed: learn the tables by counting, answer the questions exactly, check every one by rejection sampling, explaining away, then the repeated-sampling table row by row."""
     t0 = time.time(); causes = model.causes
     yield {"event": "start", "records": model.n_records, "nodes": len(model.order), "queries": len(standard_queries(model)), "repeats": repeats}
@@ -246,7 +255,7 @@ def stream_risk(model, repeats=30, seed=11):
     probe = ("P(Delay=yes | Weather=rain, RushHour=yes)", "Delay", {"Weather": "rain", "Rush": "yes"}, "yes")
     for n in LEARN_STEPS:
         m = RiskModel(causes).learn(n=n, seed=7)
-        yield {"event": "learn", "n": n, "total": LEARN_STEPS[-1], "label": probe[0], "p": m.exact(probe[1], probe[2])[probe[3]], "delay_rate": float(m.counts["Delay"].sum(axis=tuple(range(m.counts["Delay"].ndim - 1)))[1] / n) if m.counts["Delay"].ndim else None}
+        yield {"event": "learn", "n": n, "total": LEARN_STEPS[-1], "label": probe[0], "tables": m.cpt_tables(), **_zone_updates(m, situations), "p": m.exact(probe[1], probe[2])[probe[3]], "delay_rate": float(m.counts["Delay"].sum(axis=tuple(range(m.counts["Delay"].ndim - 1)))[1] / n) if m.counts["Delay"].ndim else None}
     # 2. every standard question: exact first, then the sampling estimate settling towards it
     for qi, (label, q, ev, st) in enumerate(standard_queries(model)):
         yield {"event": "query", "i": qi, "label": label}
@@ -268,3 +277,5 @@ def stream_risk(model, repeats=30, seed=11):
                     yield {"event": "row", "query": label, "n": n, "exact": ex, "estimate": est, "abs_error": None if est is None else abs(est - ex), "accepted": one["accepted"],
                            "mean_abs_error": float(np.mean(errs)) if errs else None, "k": k + 1, "repeats": repeats}
     yield {"event": "done", "ms": int((time.time() - t0) * 1000)}
+=======
+>>>>>>> origin/main

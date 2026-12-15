@@ -134,6 +134,7 @@ def test_csp_live_stream_reports_every_step_and_matches_the_table():
     kinds = [e["event"] for e in ev]
     assert kinds[:2] == ["preparing", "start"] and kinds[-1] == "result" and kinds.count("progress") >= 14
     assert ev[-1]["success"] and ev[-1]["problems"] == [] and max(e["assigned"] for e in ev if e["event"] == "progress") == len(ev[1]["parcels"])
+<<<<<<< HEAD
 
 
 def test_risk_live_stream_covers_every_step_and_matches_exact():
@@ -141,6 +142,11 @@ def test_risk_live_stream_covers_every_step_and_matches_exact():
     kinds = [e["event"] for e in events]
     assert kinds[0] == "start" and kinds[-1] == "done"
     assert kinds.count("learn") == len(R.LEARN_STEPS) and kinds.count("query") == 5 and kinds.count("explain") == 1
+    learn = [e for e in events if e["event"] == "learn"]
+    sit = {"zones": (0, 0, [{"c": 0, "k1": 0, "k2": 0}] * 9)}
+    assert all(len(e["zones"]) == 9 for e in R.stream_risk(T.model, repeats=5, situations=sit) if e["event"] == "learn")
+    assert all(len(e["tables"]) == 7 for e in learn)                       # the tables are streamed so the page can fill them live
+    assert learn[-1]["tables"][-1]["rows"][0]["n"] >= learn[0]["tables"][-1]["rows"][0]["n"]
     steps = [e for e in events if e["event"] == "step" and e["i"] == 0]
     assert [e["n"] for e in steps] == list(R.SAMPLE_STEPS)
     exact = next(e for e in events if e["event"] == "exact")["exact"]
@@ -177,3 +183,5 @@ def test_live_compare_reports_each_day_and_ends_with_the_same_table():
     res = SIM.compare(T.inst, T.settings, T.model, days=3, on_day=lambda d, rows, table, paired: got.append((d, table["C2"]["days"])) or False)
     assert got == [(0, 1), (1, 2), (2, 3)]
     assert res["table"]["C0"]["days"] == 3 and len(res["days"][0]) == 3
+=======
+>>>>>>> origin/main
