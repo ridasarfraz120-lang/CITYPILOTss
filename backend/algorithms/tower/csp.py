@@ -105,9 +105,19 @@ class FleetCSP:
         return bad
 
     # ---------- backtracking with MRV + forward checking ----------
-    def backtracking(self, node_limit=200000, time_limit=20.0, rng_seed=0):
+    def backtracking(self, node_limit=200000, time_limit=20.0, rng_seed=0, progress=None):
         t0 = time.perf_counter(); st = self.new_state(); tried = [0]; n = len(self.parcels)
         doms = [list(d) for d in self.domains]
+        back, stop, last = [0], [False], [0.0]
+
+        def note(action, i, val=None, dom=None):
+            """Live view: `progress` gets the partial schedule after every step (the first 300 steps all, then about every 50 ms). It may return True to stop the search."""
+            if progress is None: return
+            now = time.perf_counter()
+            if tried[0] > 300 and now - last[0] < 0.05: return
+            last[0] = now
+            if progress({"event": "progress", "kind": "bt", "action": action, "var": i, "val": list(val) if val else None, "domain": dom, "tried": tried[0], "backtracks": back[0],
+                         "assigned": len(st["val"]), "total": n, "elapsed": round(now - t0, 4), "assign": dict(st["val"])}): stop[0] = True
         for i, val in self.fixed.items(): self.add(st, i, tuple(val))
         todo = set(range(n)) - set(self.fixed)
         for i in todo:                                              # the fixed part already prunes the rest
@@ -123,28 +133,29 @@ class FleetCSP:
 
         def solve():
             if not todo: return True
-            if tried[0] > node_limit or time.perf_counter() - t0 > time_limit: return None
-            i = pick(); todo.discard(i)
+            if tried[0] > node_limit or time.perf_counter() - t0 > time_limit or stop[0]: return None
+            i = pick(); todo.discard(i); dsz = len(doms[i])
             for val in order(i):
-                tried[0] += 1; self.add(st, i, val); saved = {}; dead = False
+                tried[0] += 1; self.add(st, i, val); saved = {}; dead = False; note("assign", i, val, dsz)
                 for q in todo:                                      # forward checking: drop values that now clash
                     keep = [x for x in doms[q] if self.violations_if(st, q, x) == 0]
                     if len(keep) != len(doms[q]): saved[q] = doms[q]; doms[q] = keep
                     if not keep: dead = True; break
-                if not dead:
+                if dead: note("dead-end", i, val, dsz)
+                else:
                     r = solve()
                     if r is not False: return r
                 for q, d in saved.items(): doms[q] = d
-                self.remove(st, i)
+                self.remove(st, i); back[0] += 1; note("undo", i, val, dsz)
             todo.add(i)
             return False
 
         r = solve(); ok = r is True
         return {"method": "backtracking + MRV + forward checking", "success": ok, "assignments_tried": tried[0],
-                "seconds": round(time.perf_counter() - t0, 4), "assignment": dict(st["val"]) if ok else {}, "aborted": r is None}
+                "seconds": round(time.perf_counter() - t0, 4), "assignment": dict(st["val"]) if ok else {}, "aborted": r is None, "backtracks": back[0]}
 
     # ---------- min-conflicts local search ----------
-    def min_conflicts(self, max_steps=40000, seed=0, time_limit=20.0, noise=0.03):
+    def min_conflicts(self, max_steps=40000, seed=0, time_limit=20.0, noise=0.03, progress=None):
         rng = random.Random(seed); t0 = time.perf_counter(); n = len(self.parcels); tried = 0
         free = [i for i in range(n) if i not in self.fixed]
         if any(not self.domains[i] for i in free):
@@ -152,7 +163,7 @@ class FleetCSP:
         st = self.new_state()
         for i, val in self.fixed.items(): self.add(st, i, tuple(val))
         for i in free: self.add(st, i, rng.choice(self.domains[i])); tried += 1
-        best, best_assign, step = 10 ** 9, None, 0
+        best, best_assign, step, last_emit = 10 ** 9, None, 0, 0.0
         while step < max_steps and time.perf_counter() - t0 < time_limit:
             conflicted = []
             for i in free:
@@ -160,6 +171,10 @@ class FleetCSP:
                 if c: conflicted.append((i, c))
             total = sum(c for _, c in conflicted)
             if total < best: best, best_assign = total, dict(st["val"])
+            if progress is not None and (step <= 300 or time.perf_counter() - last_emit > 0.05):
+                last_emit = time.perf_counter()
+                if progress({"event": "progress", "kind": "mc", "step": step, "conflicts": total, "best": best, "conflicted": [i for i, _ in conflicted], "tried": tried,
+                             "assigned": len(free) - len(conflicted) + len(self.fixed), "total": n, "elapsed": round(last_emit - t0, 4), "assign": dict(st["val"])}): break
             if not conflicted: break
             i = rng.choice(conflicted)[0]; old = st["val"][i]; self.remove(st, i)
             if rng.random() < noise: new = rng.choice(self.domains[i])

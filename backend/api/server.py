@@ -11,7 +11,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from data import loader as D
-from .routes import agent, game, instance, planning, system, tower
+from .routes import agent, game, instance, planning, system, tower, graphs
 from . import perf
 
 app = FastAPI(title="CityPilot API")
@@ -51,5 +51,5 @@ perf.install(app)          # gzip + ETag/304 + cache headers (weak-connection sp
 for _name, _dir in (("figures", os.path.join(D.ROOT, "results", "figures")), ("tables", os.path.join(D.ROOT, "results"))):
     if os.path.isdir(_dir): app.mount(f"/{_name}", StaticFiles(directory=_dir), name=_name)
 
-for module in (system, instance, planning, game, agent, tower):
+for module in (system, instance, planning, game, agent, tower, graphs):
     app.include_router(module.router)

@@ -28,10 +28,22 @@ def style_of(inst):
     return np.vectorize({0: 0, 1: 2, 2: 4, 3: 6, 4: 7}.get)(grid) if style is None else np.asarray(style)
 
 
+def _params(inst, grid, style):
+    """The values the sliders / header show: the generator settings when the city was generated, otherwise measured from the map itself."""
+    g = inst.get("generator") or {}; st = np.asarray(style); n = max(1, st.size)
+    ids = sum(int("".join(ch for ch in str(i) if ch.isdigit()) or 0) for _, i in inst["group_members"])
+    water = round(100 * float(g["water"])) if "water" in g else round(100 * float((st == 5).sum()) / n)
+    dens = round(100 * float(g["density"])) if "density" in g else round(100 * float((st == 6).sum()) / n)
+    return {"size": int(grid.shape[0]), "stops": len(inst["delivery_stops"]), "water": int(water), "density": int(dens),
+            "seed": int(g.get("seed", ids)), "id_sum": int(ids), "from": "generator" if g else "map",
+            "instance_id": (inst.get("official") or {}).get("instance_id"), "obstacle_pct": round(100 * float((inst.get("official") or {}).get("obstacle_density", 0)), 1) or None,
+            "assigned_twists": (inst.get("official") or {}).get("assigned_twists", []), "third_twist": (inst.get("official") or {}).get("third_twist")}
+
+
 @router.get("/api/instance")
 def get_instance():
     inst = current(); grid = np.asarray(inst["terrain_grid"])
-    return to_py({"name": STATE["name"], "rows": grid.shape[0], "cols": grid.shape[1], "terrain": grid, "style": style_of(inst),
+    return to_py({"name": STATE["name"], "params": _params(inst, grid, style_of(inst)), "rows": grid.shape[0], "cols": grid.shape[1], "terrain": grid, "style": style_of(inst),
                   "zone": inst.get("zone_grid", np.zeros_like(grid)), "road_class": inst.get("road_class_grid", np.zeros_like(grid)),
                   "costs": inst["terrain_costs"], "blocked_codes": inst["blocked_terrain_codes"], "start": inst["start_cell"], "stops": inst["delivery_stops"],
                   "rival_type": inst["rival_type"], "rival_depth": inst["rival_depth_limit"], "slip": inst["slip_probability"],

@@ -2,10 +2,35 @@
 (algorithms/game); this file runs the experiments the project asks for and gives the city simulation a windowed move.
 """
 import math, random, time
+import numpy as np
 from ..game import rival_game as RG
 from ..game.alphabeta import alpha_beta, alpha_beta_best_agent_move, pruning_table
 from ..game.minimax import minimax
 from ..game.play_games import rival_choose_move, play_many, summarise, tune_weights, wilson_ci
+
+
+ARENA_SIZES = (7, 9, 11, 13)
+DEFAULT_ARENA = 11
+
+
+def arena_instance(inst, size=None):
+    """The Control Tower plays on a bigger, harder board than the 7x7 OEL window: a size x size window cut out of the REAL city grid
+    (houses and water become walls), agent and rival start in opposite corners, and walls are only removed if a side cannot reach the parcel."""
+    size = DEFAULT_ARENA if size is None else int(size)
+    if size not in ARENA_SIZES: size = DEFAULT_ARENA
+    codes = np.asarray(inst["terrain_grid"]); size = min(size, *codes.shape)
+    if size == inst["game_window_size"]: return inst
+    from data.official import derive_game_window
+    d = derive_game_window(codes, tuple(inst["start_cell"]), [tuple(x) for x in inst["delivery_stops"]], size=size)
+    return {**inst, **d}
+
+
+RIVAL_TYPES = tuple(RG.RIVAL_TYPE_WEIGHTS)
+
+
+def with_rival(inst, rival_type=None):
+    """The instance gives one rival type; the dashboard can also try the other two (same arena, depth and slip)."""
+    return {**inst, "rival_type": rival_type} if rival_type in RIVAL_TYPES else inst
 
 
 def _games(inst):
@@ -14,8 +39,9 @@ def _games(inst):
     return g, rg, tuple(inst["game_agent_start"]), tuple(inst["game_rival_start"])
 
 
-def rival_report(inst, games=40, seed=None, max_depth=5, tune_games=6):
+def rival_report(inst, games=40, seed=None, max_depth=5, tune_games=6, arena=None, rival_type=None):
     """Everything Task 1 asks for: nodes per depth, >= 30 games with 95% CIs, replanning, and the weight tuning experiment."""
+    own = inst["rival_type"]; inst = with_rival(arena_instance(inst, arena), rival_type)
     g, rg, a0, r0 = _games(inst); seed = seed if seed is not None else sum(int(c) for _, c in inst["group_members"])
     t0 = time.time(); table = pruning_table(g, a0, r0, max_depth)
     slip = inst["slip_probability"]
@@ -31,9 +57,16 @@ def rival_report(inst, games=40, seed=None, max_depth=5, tune_games=6):
     for d in (1, 2, 3, 4):
         o, t, sl = play_many(g, rg, a0, r0, games, slip, seed, d, inst["rival_depth_limit"])
         row = summarise(f"our depth {d}", o, t, sl); row["agent_depth"] = d; by_depth.append(row)
+    by_rival = []
+    for t in RIVAL_TYPES:
+        rgt = RG.RivalGame(g.window_size, g.parcel_cell, RG.RIVAL_TYPE_WEIGHTS[t], g.blocked_cells); rng = random.Random(seed); o, tu, sl, why = [], [], [], []
+        for _ in range(games):
+            a_, b_, c_, fr_ = play_one_traced(g, rgt, a0, r0, 3, inst["rival_depth_limit"], slip, rng); o.append(a_); tu.append(b_); sl.append(c_)
+            if a_ == "loss": why.append(_loss_reason(fr_))
+        row = summarise(t, o, tu, sl); row["rival"] = t; row["lost_caught"] = why.count("caught"); row["lost_parcel"] = why.count("parcel"); by_rival.append(row)
     tuning = tune_weights(g.window_size, g.parcel_cell, g.blocked_cells, rg, a0, r0, slip, seed + 1, 3, inst["rival_depth_limit"], games=tune_games)
-    return {"rival_type": inst["rival_type"], "rival_depth": inst["rival_depth_limit"], "slip": slip, "weights": inst["evaluation_weights"],
-            "rival_weights": RG.RIVAL_TYPE_WEIGHTS[inst["rival_type"]], "pruning": table, "summary": main, "by_slip": by_slip, "by_agent_depth": by_depth,
+    return {"arena": g.window_size, "walls": len(g.blocked_cells), "rival_type": inst["rival_type"], "rival_depth": inst["rival_depth_limit"], "slip": slip, "weights": inst["evaluation_weights"],
+            "rival_weights": RG.RIVAL_TYPE_WEIGHTS[inst["rival_type"]], "pruning": table, "summary": main, "by_slip": by_slip, "by_agent_depth": by_depth, "by_rival": by_rival, "instance_rival": own,
             "tuning": tuning[:8], "tuning_best": tuning[0], "seconds": round(time.time() - t0, 2),
             "features": ["race_lead (rival distance to parcel minus ours)", "keep_away (distance to the rival)", "progress (negative distance to the parcel)", "mobility (free neighbouring cells)"]}
 
@@ -43,8 +76,9 @@ def _mean_ci(xs):
     return [round(m, 3), round(m - h, 3), round(m + h, 3)]
 
 
-def play_trace(inst, seed=1, slip=None, depth=3):
+def play_trace(inst, seed=1, slip=None, depth=3, arena=None, rival_type=None):
     """One game, move by move, for the dashboard animation."""
+    inst = with_rival(arena_instance(inst, arena), rival_type)
     g, rg, a, r = _games(inst); slip = inst["slip_probability"] if slip is None else slip; rng = random.Random(seed)
     frames = [{"turn": 0, "agent": list(a), "rival": list(r), "event": "start"}]
     for turn in range(1, 41):
@@ -54,15 +88,69 @@ def play_trace(inst, seed=1, slip=None, depth=3):
             if others: move = rng.choice(others); slipped = True
         a = move
         fr = {"turn": turn, "agent": list(a), "rival": list(r), "nodes": nodes, "slipped": slipped, "values": {f"{k[0]},{k[1]}": round(v, 2) for k, v in values.items()}}
-        if g.is_terminal(a, r): fr["event"] = "win" if g.terminal_value(a, r) > 0 else "loss"; frames.append(fr); break
+        if rg.is_terminal(a, r): fr["event"] = "win" if rg.terminal_value(a, r) > 0 else "loss"; frames.append(fr); break
         r = rival_choose_move(rg, a, r, inst["rival_depth_limit"]); fr["rival"] = list(r)
-        if g.is_terminal(a, r): fr["event"] = "win" if g.terminal_value(a, r) > 0 else "loss"
+        if rg.is_terminal(a, r): fr["event"] = "win" if rg.terminal_value(a, r) > 0 else "loss"
         frames.append(fr)
         if "event" in fr: break
     else:
         frames[-1]["event"] = "draw"
     return {"window": g.window_size, "parcel": list(g.parcel_cell), "blocked": [list(b) for b in g.blocked_cells], "frames": frames,
             "origin": list(inst.get("game_window_origin", (0, 0))), "rival_type": inst["rival_type"]}
+
+
+def _loss_reason(frames):
+    f = frames[-1]; return "caught" if f["agent"] == f["rival"] else "parcel"
+
+
+def play_one_traced(g, rg, a, r, agent_depth, rival_depth, slip, rng, max_turns=40):
+    """Same rules and same random numbers as play_games.play_one_game, but it also returns every move so the page can show the game."""
+    frames = [{"turn": 0, "agent": list(a), "rival": list(r), "event": "start"}]; slips = 0
+    for turn in range(1, max_turns + 1):
+        move, values, nodes = alpha_beta_best_agent_move(g, a, r, agent_depth); slipped = False
+        if rng.random() < slip:
+            others = [m for m in g.legal_moves(a) if m != move]
+            if others: move = rng.choice(others); slipped = True; slips += 1
+        a = move
+        fr = {"turn": turn, "agent": list(a), "rival": list(r), "nodes": nodes, "slipped": slipped, "values": {f"{k[0]},{k[1]}": round(v, 2) for k, v in values.items()}}
+        if rg.is_terminal(a, r):
+            fr["event"] = "win" if rg.terminal_value(a, r) > 0 else "loss"; frames.append(fr); return fr["event"], turn, slips, frames
+        r = rival_choose_move(rg, a, r, rival_depth); fr["rival"] = list(r)
+        if rg.is_terminal(a, r): fr["event"] = "win" if rg.terminal_value(a, r) > 0 else "loss"
+        frames.append(fr)
+        if "event" in fr: return fr["event"], turn, slips, frames
+    frames[-1]["event"] = "draw"; return "draw", max_turns, slips, frames
+
+
+def _row(label, outs, turns, slips):
+    r = summarise(label, outs, turns, slips); r["games_with_replan"] = sum(1 for x in slips if x > 0); r["replan_rate"] = round(r["games_with_replan"] / len(outs), 3)
+    r["replans_per_game_ci"] = _mean_ci(slips); return r
+
+
+def stream_games(inst, games=40, arena=None, rival_type=None, seed=None):
+    """Plays the games one after the other and yields an event after each one (the page draws it and updates its tables), then fills the comparison tables game by game."""
+    inst = with_rival(arena_instance(inst, arena), rival_type); g, rg, a0, r0 = _games(inst)
+    seed = seed if seed is not None else sum(int(c) for _, c in inst["group_members"]); slip = inst["slip_probability"]; rd = inst["rival_depth_limit"]
+    yield {"event": "start", "rival_type": inst["rival_type"], "window": g.window_size, "parcel": list(g.parcel_cell), "blocked": [list(b) for b in g.blocked_cells], "games": games, "slip": slip, "rival_depth": rd}
+    rng = random.Random(seed); outs, turns, sl = [], [], []
+    for i in range(games):
+        o, t, s_, frames = play_one_traced(g, rg, a0, r0, 3, rd, slip, rng)
+        outs.append(o); turns.append(t); sl.append(s_)
+        yield {"event": "game", "i": i, "outcome": o, "reason": _loss_reason(frames) if o == "loss" else None, "turns": t, "slips": s_, "frames": frames, "summary": _row(f"slip={slip}", outs, turns, sl)}
+
+    def table(phase, settings):
+        for key, kw in settings:
+            rng = random.Random(seed); outs, turns, sl, why = [], [], [], []
+            for i in range(games):
+                o, t, s_, fr = play_one_traced(g, kw.get("rg", rg), a0, r0, kw.get("depth", 3), rd, kw.get("slip", slip), rng)
+                outs.append(o); turns.append(t); sl.append(s_)
+                if o == "loss": why.append(_loss_reason(fr))
+                row = summarise(str(key), outs, turns, sl); row["key"] = key; row["lost_caught"] = why.count("caught"); row["lost_parcel"] = why.count("parcel")
+                yield {"event": "row", "phase": phase, "key": key, "i": i + 1, "n": games, "row": row}
+    yield from table("slip", [(x, {"slip": x}) for x in (0.0, slip, 0.3)])
+    yield from table("depth", [(d, {"depth": d}) for d in (1, 2, 3, 4)])
+    yield from table("rival", [(t, {"rg": RG.RivalGame(g.window_size, g.parcel_cell, RG.RIVAL_TYPE_WEIGHTS[t], g.blocked_cells)}) for t in RIVAL_TYPES])
+    yield {"event": "done", "games": games}
 
 
 # ---------- windowed adversarial move used by the city simulation ----------

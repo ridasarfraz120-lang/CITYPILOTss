@@ -39,10 +39,10 @@ def game_play(req: PlayReq):
         fr = {"turn": turn, "a_from": a, "planned": planned, "a_to": actual, "slipped": slipped, "mm_nodes": mm[2], "ab_nodes": ab[2], "values": {f"{m[0]},{m[1]}": v for m, v in ab[1].items()},
               "features": feats(a, r), "r_from": r}
         a = actual
-        if g.is_terminal(a, r):
-            fr["r_to"] = r; frames.append(fr); outcome = "win" if g.terminal_value(a, r) > 0 else "loss"; break
+        if rg.is_terminal(a, r):
+            fr["r_to"] = r; frames.append(fr); outcome = "win" if rg.terminal_value(a, r) > 0 else "loss"; break
         r = G.rival_choose_move(rg, a, r, rdepth); fr["r_to"] = r; frames.append(fr)
-        if g.is_terminal(a, r): outcome = "win" if g.terminal_value(a, r) > 0 else "loss"; break
+        if rg.is_terminal(a, r): outcome = "win" if rg.terminal_value(a, r) > 0 else "loss"; break
     return to_py({"frames": frames, "outcome": outcome, "window": g.window_size, "parcel": g.parcel_cell, "blocked": inst["game_blocked_cells"], "rival_type": inst["rival_type"],
                   "weights": w, "stamp": D.stamp(inst)})
 
