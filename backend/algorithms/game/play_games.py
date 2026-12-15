@@ -66,3 +66,24 @@ def tune_weights(window, parcel, blocked, rival_game, a0, r0, slip, seed, agent_
         rows.append({**w, "win_rate": outs.count("win") / games, "loss_rate": outs.count("loss") / games, "avg_turns": round(sum(turns) / games, 2)})
     rows.sort(key=lambda x: (-x["win_rate"], x["avg_turns"]))
     return rows
+
+
+def tune_weights_suite(window, parcel, blocked, rival_types, a0, r0, slips, seed, agent_depth, rival_depth, games=8, grid=None, combos=None):
+    """Weight tuning that separates candidates: each weight set is scored on a suite (every rival type x every slip level) with a shallow agent search,
+    so the evaluation function, not the search depth, decides. Ranked by mean win rate (ties: fewer turns); per-rival win rates show where a set is weak."""
+    from .rival_game import RIVAL_TYPE_WEIGHTS
+    grid = grid or {"race_lead": [0.5, 1.0, 3.0], "keep_away": [0.0, 0.5, 1.5], "progress": [0.0, 0.5, 1.5], "mobility": [0.0, 0.5]}; rows = []
+    rivals = {t: RivalGame(window, parcel, RIVAL_TYPE_WEIGHTS[t], blocked) for t in rival_types}
+    for combo in (combos or itertools.product(*grid.values())):
+        w = dict(zip(grid, combo)); g = RivalGame(window, parcel, w, blocked); per = {}; wins = n = turns = 0
+        for t, rg in rivals.items():
+            tw = tn = 0
+            for s in slips:
+                outs, tu, _ = play_many(g, rg, a0, r0, games, s, seed, agent_depth, rival_depth)
+                tw += outs.count("win"); tn += len(outs); turns += sum(tu)
+            per[f"win_vs_{t}"] = round(tw / tn, 3); wins += tw; n += tn
+        lo, hi = wilson_ci(wins, n)
+        rows.append({**w, "suite_win_rate": round(wins / n, 3), "suite_ci": [round(lo, 3), round(hi, 3)], **per, "avg_turns": round(turns / n, 2), "games": n})
+    rows.sort(key=lambda x: (-x["suite_win_rate"], x["avg_turns"]))
+    for r in rows: r["win_rate"] = r["suite_win_rate"]; r["loss_rate"] = round(1 - r["suite_win_rate"], 3)
+    return rows

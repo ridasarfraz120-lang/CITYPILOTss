@@ -27,7 +27,7 @@ class Tower:
     def __init__(self, inst):
         self.inst = inst; self.settings = project_settings(inst); self.seed = sum(int(c) for _, c in inst["group_members"])
         self.planner = Planner(inst); self.L = slot_length(inst, self.planner); self.depot = tuple(inst["start_cell"])
-        self.model = RiskModel(self.settings["risk_causes"]).learn(4000, self.seed)
+        self.model = RiskModel(self.settings["risk_causes"]).learn(20000, self.seed)
         self.zg = zone_grid(self.planner.rows, self.planner.cols); self._sim_cache = {}
         self.reset()
 

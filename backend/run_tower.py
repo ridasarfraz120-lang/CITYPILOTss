@@ -81,6 +81,19 @@ def main():
     rows = [{"config": c, "label": v["label"], **{f"{k}_mean": v[k][0] for k in ("on_time_rate", "route_cost", "interceptions")}, **{f"{k}_ci95": f"[{v[k][1]}, {v[k][2]}]" for k in ("on_time_rate", "route_cost", "interceptions")}} for c, v in cmp["table"].items()]
     write_csv("task4_configurations.csv", rows, stamp); write_json("task4_compare.json", cmp, stamp)
     for r in rows: print(r)
+    # lambda sweep: where does risk-aware routing (C2) start to help or hurt compared with C1? paired by day, 95% CI of the difference
+    import numpy as np
+    base_pl = SIM.Planner(inst); Lsl = SIM.slot_length(inst, base_pl); nd = max(a.days, 30); lam_rows = []
+    c1 = [SIM.run_day(inst, S, T.model, 100 + d, "C1", L=Lsl, base_planner=base_pl) for d in range(nd)]
+    for lam in (0.0, 0.5, S["risk_factor"], 2.5, 4.0, 6.0):
+        S2 = dict(S, plan_lambda=lam); c2 = [SIM.run_day(inst, S2, T.model, 100 + d, "C2", L=Lsl, base_planner=base_pl) for d in range(nd)]
+        row = {"lambda": lam, "days": nd}
+        for key in ("on_time_rate", "route_cost", "late"):
+            diff = np.array([b[key] - a_[key] for a_, b in zip(c1, c2)], float); m = diff.mean(); h = 1.96 * diff.std(ddof=1) / np.sqrt(nd)
+            row[f"{key}_C2_minus_C1"] = round(float(m), 4); row[f"{key}_ci95"] = f"[{m - h:.4f}, {m + h:.4f}]"
+        lam_rows.append(row); print(row)
+    write_csv("task4_lambda_sweep.csv", lam_rows, stamp); write_json("task4_lambda_sweep.json", lam_rows, stamp)
+    figure("task4_lambda_sweep.png", stamp, lambda ax: (ax.errorbar([r["lambda"] for r in lam_rows], [r["on_time_rate_C2_minus_C1"] for r in lam_rows], yerr=[1.96 * 0 + (float(r["on_time_rate_ci95"].strip("[]").split(",")[1]) - r["on_time_rate_C2_minus_C1"]) for r in lam_rows], marker="o", capsize=3), ax.axhline(0, color="gray", ls="--"), ax.set_xlabel("risk factor lambda"), ax.set_ylabel("on-time rate: C2 minus C1")))
     figure("task4_on_time.png", stamp, lambda ax: (ax.bar(list(cmp["table"]), [v["on_time_rate"][0] for v in cmp["table"].values()], yerr=[[v["on_time_rate"][0] - v["on_time_rate"][1] for v in cmp["table"].values()], [v["on_time_rate"][2] - v["on_time_rate"][0] for v in cmp["table"].values()]], capsize=6, color=["#999", "#1c6", "#c22"]), ax.set_ylim(0, 1), ax.set_ylabel("on-time rate (95% CI)"), ax.set_title(f"Task 4: configurations over {a.days} days")))
     print(f"\nDone in {time.time() - t0:.0f} s. Files are in {OUT}\n{stamp}")
 

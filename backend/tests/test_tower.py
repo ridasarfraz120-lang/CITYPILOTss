@@ -134,7 +134,6 @@ def test_csp_live_stream_reports_every_step_and_matches_the_table():
     kinds = [e["event"] for e in ev]
     assert kinds[:2] == ["preparing", "start"] and kinds[-1] == "result" and kinds.count("progress") >= 14
     assert ev[-1]["success"] and ev[-1]["problems"] == [] and max(e["assigned"] for e in ev if e["event"] == "progress") == len(ev[1]["parcels"])
-<<<<<<< HEAD
 
 
 def test_risk_live_stream_covers_every_step_and_matches_exact():
@@ -183,5 +182,3 @@ def test_live_compare_reports_each_day_and_ends_with_the_same_table():
     res = SIM.compare(T.inst, T.settings, T.model, days=3, on_day=lambda d, rows, table, paired: got.append((d, table["C2"]["days"])) or False)
     assert got == [(0, 1), (1, 2), (2, 3)]
     assert res["table"]["C0"]["days"] == 3 and len(res["days"][0]) == 3
-=======
->>>>>>> origin/main

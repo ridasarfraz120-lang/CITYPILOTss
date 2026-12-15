@@ -93,6 +93,16 @@ def run_everything(quick=False, use_real_llm=False, log=print, llm_config=None):
                               "ids_found": ids.found_solution, "ids_cost": ids.solution_cost, "ids_states_stored": ids.states_stored,
                               "ids_nodes": ids.nodes_expanded, "astar_nodes": a_full.nodes_expanded, "ids_peak_kb": round(ids.peak_memory_kilobytes, 1),
                               "astar_peak_kb": round(S.measure(S.a_star_search, ps, "A*").peak_memory_kilobytes, 1)}
+    # memory-limit sweep: the same limit for A*, UCS and IDS, from plenty down to very tight; IDS stores only the current path
+    sweep_rows = []; need = a_full.states_stored
+    for frac in (1.0, 0.75, 0.5, 0.25, 0.1):
+        lim = max(3, int(round(need * frac))); row = {"memory_limit_states": lim, "pct_of_A*_need": int(frac * 100)}
+        a = S.measure(S.a_star_search, ps, "A*", heuristic_function=S.h_ours, max_stored_states=lim)
+        row.update({"A*_result": "ABORTED (memory)" if a.aborted_memory else f"solved, cost {a.solution_cost:g}", "A*_states_stored": a.states_stored})
+        u = S.measure(S.uniform_cost_search, ps, "UCS"); row.update({"UCS_result": "ABORTED (memory)" if u.states_stored > lim else f"solved, cost {u.solution_cost:g}", "UCS_states_needed": u.states_stored})
+        i_ = S.measure(S.iterative_deepening_search, ps, "IDS", maximum_depth=30)
+        row.update({"IDS_result": ("solved, cost %g" % i_.solution_cost) if i_.found_solution and i_.states_stored <= lim else "ABORTED (memory)", "IDS_states_stored": i_.states_stored, "IDS_nodes": i_.nodes_expanded, "optimal_cost": a_full.solution_cost}); sweep_rows.append(row)
+    save_table(pd.DataFrame(sweep_rows), "B5_memory_sweep", stamp); R["B"]["memory_sweep"] = sweep_rows
     # consistency + admissibility
     cons = []
     for label, inst_ in (("instance", small), ("city", city)):
@@ -229,11 +239,18 @@ def run_everything(quick=False, use_real_llm=False, log=print, llm_config=None):
     fig, ax = plt.subplots(figsize=(6.4, 3.4)); d9 = pd.DataFrame(prune_big); ax.plot(d9["depth"], d9["minimax_nodes"], "o-", label="Minimax"); ax.plot(d9["depth"], d9["alphabeta_no_ordering"], "s-", label="Alpha-Beta (no ordering)")
     ax.plot(d9["depth"], d9["alphabeta_our_ordering"], "^-", label="Alpha-Beta (our ordering)"); ax.set_yscale("log"); ax.set_xlabel("search depth"); ax.set_ylabel("nodes (log)"); ax.legend(fontsize=7); ax.set_title("Pruning on the 9x9 window", fontsize=9)
     fig.text(.5, .01, stamp, ha="center", fontsize=6.5); fig.tight_layout(rect=(0, .04, 1, 1)); fig.savefig(os.path.join(FIG, "fig_pruning.png"), dpi=170); plt.close(fig)
-    tune_slip = max(slip, 0.4)   # tune under harder slip so weight sets are distinguishable
-    tune = Gm.tune_weights(g.window_size, g.parcel_cell, g.blocked_cells, rg, a0, r0, tune_slip, seed0 + 1, 3, depth, games=8 if quick else 16)
+    tune_slips = sorted({round(slip, 2), 0.4})
+    tune_ar = __import__("algorithms.tower.rival_task", fromlist=["x"]).arena_instance(main, 11)      # bigger, harder board: the 7x7 window cannot tell weights apart
+    tg = Gm.RivalGame(tune_ar["game_window_size"], tune_ar["game_parcel_cell"], tune_ar["evaluation_weights"], tune_ar["game_blocked_cells"])
+    tune = Gm.tune_weights_suite(tg.window_size, tg.parcel_cell, tg.blocked_cells, list(Gm.RIVAL_TYPE_WEIGHTS), tuple(tune_ar["game_agent_start"]), tuple(tune_ar["game_rival_start"]), tune_slips, seed0 + 1, 2, depth, games=6 if quick else 12)
+    # stage 2: sets that tie for first place are played again with a deeper agent (depth 3), a deeper rival and more games, to break the tie
+    keys = ("race_lead", "keep_away", "progress", "mobility"); top = [r for r in tune if r["suite_win_rate"] == tune[0]["suite_win_rate"]]; R["C"]["tuning_ties"] = len(top)
+    if len(top) > 1:
+        ref = Gm.tune_weights_suite(tg.window_size, tg.parcel_cell, tg.blocked_cells, list(Gm.RIVAL_TYPE_WEIGHTS), tuple(tune_ar["game_agent_start"]), tuple(tune_ar["game_rival_start"]), tune_slips, seed0 + 2, 3, depth, games=10 if quick else 20, combos=[tuple(r[k] for k in keys) for r in top])
+        save_table(pd.DataFrame(ref), "C3b_tie_break", stamp); R["C"]["tie_break"] = ref[:5]; tune = ref + [r for r in tune if r not in top]
     save_table(pd.DataFrame(tune), "C3_weight_tuning", stamp); best = {k: tune[0][k] for k in ("race_lead", "keep_away", "progress", "mobility")}
     gt = Gm.RivalGame(g.window_size, g.parcel_cell, best, g.blocked_cells); o, t, sl = Gm.play_many(gt, rg, a0, r0, n_games, slip, seed0, 3, depth)
-    R["C"]["tune_slip"] = tune_slip; R["C"]["tuning_top"], R["C"]["best_weights"], R["C"]["tuned_games"] = tune[:5], best, Gm.summarise("tuned weights", o, t, sl)
+    R["C"]["tune_slip"] = tune_slips[-1]; R["C"]["tune_suite"] = {"arena": tg.window_size, "slips": tune_slips, "agent_depth": 2, "rival_types": list(Gm.RIVAL_TYPE_WEIGHTS)}; R["C"]["tuning_top"], R["C"]["best_weights"], R["C"]["tuned_games"] = tune[:5], best, Gm.summarise("tuned weights", o, t, sl)
     log(f"C: pruning table done; tuned weights {best}")
 
     log(f'C done {time.time()-t_start:.0f}s')

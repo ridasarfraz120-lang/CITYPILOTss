@@ -269,7 +269,6 @@ def risk_query(req: RiskQueryReq):
     return stamped(out)
 
 
-<<<<<<< HEAD
 @router.get("/api/tower/risk/run")
 def risk_run(repeats: int = 30):
     """Streams Task 3 live (one JSON line per step): learning by counting, each exact answer with its sampling estimate settling, explaining away, then the repeated-sampling table."""
@@ -301,8 +300,6 @@ def risk_ask_run(evidence: str = "{}", query: str = "Delay", state: str = "yes",
     return StreamingResponse(gen(), media_type="application/x-ndjson", headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
 
 
-=======
->>>>>>> origin/main
 @router.get("/api/tower/risk/map")
 def risk_map():
     t = tower(); return stamped({"situation": t.situation(), "lambda": t.settings["risk_factor"]})
@@ -316,7 +313,6 @@ def run_one_day(req: DayReq):
     return stamped(r)
 
 
-<<<<<<< HEAD
 @router.get("/api/tower/day/run")
 def day_run(config: str = "C2", seed: int = 100, events: bool = True):
     """Streams one simulated day slot by slot: scheduled -> slot 0 ... slot S-1 (runs driven, deliveries so far, disruptions that fired) -> done (the full recorded day, as /api/tower/day)."""
@@ -356,8 +352,6 @@ def compare_run(days: int = 10, events: bool = True):
     return StreamingResponse(gen(), media_type="application/x-ndjson", headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
 
 
-=======
->>>>>>> origin/main
 def _compare_job(days, events):
     t = tower()
     try:

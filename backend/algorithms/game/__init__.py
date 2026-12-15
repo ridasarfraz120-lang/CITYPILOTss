@@ -8,4 +8,4 @@
 from .rival_game import manhattan, RivalGame, RIVAL_TYPE_WEIGHTS
 from .minimax import minimax, minimax_best_agent_move
 from .alphabeta import alpha_beta, alpha_beta_best_agent_move, pruning_table
-from .play_games import rival_choose_move, play_one_game, wilson_ci, play_many, summarise, tune_weights
+from .play_games import rival_choose_move, play_one_game, wilson_ci, play_many, summarise, tune_weights, tune_weights_suite

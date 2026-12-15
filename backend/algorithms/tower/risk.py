@@ -22,7 +22,7 @@ def true_congestion_probs(w, r, z):
     """P(low, medium, high) for arrays w (0/1), r (0/1), z (zone index)."""
     off = ZONE_CONGESTION[z]
     lm = -0.2 + 0.9 * r + 0.5 * w + off; lh = -1.4 + 1.6 * r + 0.7 * w + off
-    e = np.stack([np.zeros_like(lm), np.exp(lm), np.exp(lh)], axis=-1)
+    e = np.stack([np.ones_like(lm), np.exp(lm), np.exp(lh)], axis=-1)   # 'low' is the reference state (weight 1)
     return e / e.sum(axis=-1, keepdims=True)
 
 
@@ -57,15 +57,18 @@ class RiskModel:
     def key(self, name):
         return name if name in self.states else self.keys[name]
 
-    # ---- learning by counting (Laplace +1) ----
-    def learn(self, n=4000, seed=7):
+    # ---- learning by counting (back-off smoothing) ----
+    def learn(self, n=20000, seed=7, strength=2.0):
         rec = simulate_records(n, seed); self.n_records = n
         for v in self.order:
             ps = self.parents[v]; shape = [len(self.states[p]) for p in ps] + [len(self.states[v])]
             cnt = np.zeros(shape)
             idx = tuple(rec[p] for p in ps) + (rec[v],)
             np.add.at(cnt, idx, 1)
-            self.counts[v] = cnt; self.cpt[v] = (cnt + 1) / (cnt + 1).sum(axis=-1, keepdims=True)
+            self.counts[v] = cnt
+            # back-off smoothing, not a flat +1: a rarely seen parent combination falls back on the node's overall distribution (no meaningless 0.5 rows)
+            marg = cnt.reshape(-1, cnt.shape[-1]).sum(axis=0) + 1.0; marg = marg / marg.sum()
+            self.cpt[v] = (cnt + strength * marg) / (cnt.sum(axis=-1, keepdims=True) + strength)
         self._cache.clear(); self._pg = None
         return self
 
@@ -220,12 +223,11 @@ def sampling_vs_exact(model, sizes=(1000, 100000), repeats=30, seed=11):
             rows.append({"query": label, "n": n, "exact": ex, "estimate": est, "abs_error": None if est is None else abs(est - ex), "accepted": one["accepted"],
                          "mean_abs_error": float(np.mean(errs)) if errs else None})
     return rows
-<<<<<<< HEAD
 
 
 # ---------------------------------------------------------------- live run (streamed, one event per step) ----
 SAMPLE_STEPS = (100, 300, 1000, 3000, 10000, 30000, 100000)
-LEARN_STEPS = (250, 500, 1000, 2000, 4000)
+LEARN_STEPS = (500, 2000, 5000, 10000, 20000)
 
 
 def stream_query(model, query, evidence, state, sizes=SAMPLE_STEPS, seed=3):
@@ -277,5 +279,3 @@ def stream_risk(model, repeats=30, seed=11, situations=None):
                     yield {"event": "row", "query": label, "n": n, "exact": ex, "estimate": est, "abs_error": None if est is None else abs(est - ex), "accepted": one["accepted"],
                            "mean_abs_error": float(np.mean(errs)) if errs else None, "k": k + 1, "repeats": repeats}
     yield {"event": "done", "ms": int((time.time() - t0) * 1000)}
-=======
->>>>>>> origin/main
