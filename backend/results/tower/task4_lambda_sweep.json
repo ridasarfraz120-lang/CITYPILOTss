@@ -1,0 +1,65 @@
+{
+ "stamp": "Asjid Siddique (511847) | Ibrahim Masood (511880)",
+ "data": [
+  {
+   "lambda": 0.0,
+   "days": 30,
+   "on_time_rate_C2_minus_C1": 0.0,
+   "on_time_rate_ci95": "[0.0000, 0.0000]",
+   "route_cost_C2_minus_C1": 0.0,
+   "route_cost_ci95": "[0.0000, 0.0000]",
+   "late_C2_minus_C1": 0.0,
+   "late_ci95": "[0.0000, 0.0000]"
+  },
+  {
+   "lambda": 0.5,
+   "days": 30,
+   "on_time_rate_C2_minus_C1": 0.0167,
+   "on_time_rate_ci95": "[-0.0053, 0.0386]",
+   "route_cost_C2_minus_C1": -45.2017,
+   "route_cost_ci95": "[-112.9531, 22.5498]",
+   "late_C2_minus_C1": -0.2333,
+   "late_ci95": "[-0.5405, 0.0738]"
+  },
+  {
+   "lambda": 1.19,
+   "days": 30,
+   "on_time_rate_C2_minus_C1": -0.0071,
+   "on_time_rate_ci95": "[-0.0374, 0.0231]",
+   "route_cost_C2_minus_C1": 4.0313,
+   "route_cost_ci95": "[-65.9498, 74.0124]",
+   "late_C2_minus_C1": 0.1,
+   "late_ci95": "[-0.3239, 0.5239]"
+  },
+  {
+   "lambda": 2.5,
+   "days": 30,
+   "on_time_rate_C2_minus_C1": 0.0,
+   "on_time_rate_ci95": "[-0.0277, 0.0277]",
+   "route_cost_C2_minus_C1": 59.9517,
+   "route_cost_ci95": "[-0.2225, 120.1258]",
+   "late_C2_minus_C1": 0.0,
+   "late_ci95": "[-0.3875, 0.3875]"
+  },
+  {
+   "lambda": 4.0,
+   "days": 30,
+   "on_time_rate_C2_minus_C1": -0.0262,
+   "on_time_rate_ci95": "[-0.0650, 0.0127]",
+   "route_cost_C2_minus_C1": 77.2333,
+   "route_cost_ci95": "[-11.9889, 166.4555]",
+   "late_C2_minus_C1": 0.3667,
+   "late_ci95": "[-0.1771, 0.9104]"
+  },
+  {
+   "lambda": 6.0,
+   "days": 30,
+   "on_time_rate_C2_minus_C1": -0.0357,
+   "on_time_rate_ci95": "[-0.0741, 0.0027]",
+   "route_cost_C2_minus_C1": 89.483,
+   "route_cost_ci95": "[-1.3654, 180.3314]",
+   "late_C2_minus_C1": 0.5,
+   "late_ci95": "[-0.0378, 1.0378]"
+  }
+ ]
+}

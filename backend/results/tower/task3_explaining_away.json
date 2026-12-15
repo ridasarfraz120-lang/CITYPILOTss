@@ -2,10 +2,10 @@
  "stamp": "Asjid Siddique (511847) | Ibrahim Masood (511880)",
  "data": {
   "cause": "SchoolZone",
-  "prior": 0.1617786756,
-  "given_delay": 0.2434985143,
-  "given_delay_and_high_congestion": 0.2045111898,
-  "given_delay_and_low_congestion": 0.159673815,
-  "text": "A delay makes SchoolZone more likely (0.16 to 0.24). Once we also see heavy congestion, congestion explains the delay and SchoolZone falls to 0.20."
+  "prior": 0.1671000567,
+  "given_delay": 0.2865168384,
+  "given_delay_and_high_congestion": 0.238662505,
+  "given_delay_and_low_congestion": 0.319330074,
+  "text": "A delay makes SchoolZone more likely (0.17 to 0.29). Once we also see heavy congestion, congestion explains the delay and SchoolZone falls to 0.24."
  }
 }

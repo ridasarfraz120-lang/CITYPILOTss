@@ -1,0 +1,60 @@
+Asjid Siddique (511847) | Ibrahim Masood (511880)
+source: derived from the CMS IDs
+{
+  "fleet_size": 4,
+  "vehicles": [
+    {
+      "id": "V1",
+      "capacity": 9,
+      "classes": [
+        "hazmat"
+      ]
+    },
+    {
+      "id": "V2",
+      "capacity": 9,
+      "classes": [
+        "fragile"
+      ]
+    },
+    {
+      "id": "V3",
+      "capacity": 12,
+      "classes": []
+    },
+    {
+      "id": "V4",
+      "capacity": 11,
+      "classes": [
+        "cold_chain",
+        "fragile"
+      ]
+    }
+  ],
+  "special_parcel_classes": [
+    "cold_chain",
+    "fragile",
+    "hazmat"
+  ],
+  "parcels_per_day": 14,
+  "stress_parcels": 69,
+  "time_slots": 10,
+  "charging_bays": 3,
+  "risk_causes": [
+    "school_zone",
+    "festival"
+  ],
+  "risk_factor": 1.19,
+  "disruption_events": [
+    "depot_outage",
+    "vehicle_breakdown",
+    "storm"
+  ],
+  "rival_type": "blocker",
+  "rival_depth": 3,
+  "slip_probability": 0.28
+}
+event descriptions:
+  depot_outage: The depot loses a loading bay for two slots.
+  vehicle_breakdown: One vehicle drops out: its unfinished parcels go back into the CSP.
+  storm: Rain starts: delay risk goes up everywhere and the plan is recomputed.

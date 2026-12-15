@@ -50,11 +50,11 @@
    "vehicle_breakdown",
    "storm"
   ],
-  "rival_type": "interceptor",
+  "rival_type": "blocker",
   "rival_depth": 3,
-  "slip_probability": 0.12,
+  "slip_probability": 0.28,
   "source": "derived from the CMS IDs",
-  "slot_length": 135,
+  "slot_length": 160,
   "max_per_vehicle": 4
  }
 }

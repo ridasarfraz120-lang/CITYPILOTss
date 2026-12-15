@@ -8,8 +8,8 @@
 | instance   | nearest_stop    |                  1040 |            0 |
 | instance   | farthest_stop   |                  1040 |            0 |
 | instance   | inadmissible_x3 |                  1040 |          429 |
-| city       | ours            |                123248 |            0 |
-| city       | mst_with_agent  |                123248 |         5653 |
-| city       | nearest_stop    |                123248 |            0 |
-| city       | farthest_stop   |                123248 |            0 |
-| city       | inadmissible_x3 |                123248 |        50814 |
+| city       | ours            |                 31384 |            0 |
+| city       | mst_with_agent  |                 31384 |         1499 |
+| city       | nearest_stop    |                 31384 |            0 |
+| city       | farthest_stop   |                 31384 |            0 |
+| city       | inadmissible_x3 |                 31384 |        13069 |

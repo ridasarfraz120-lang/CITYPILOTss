@@ -1,7 +1,7 @@
 # Asjid Siddique (511847) | Ibrahim Masood (511880)
 query,exact
-"P(Delay=yes | Weather=rain, RushHour=yes)",0.5937
-"P(Delay=yes | Weather=clear, RushHour=no)",0.334
-"P(Delay=yes | Congestion=high, SchoolZone=yes)",0.8665
-P(Congestion=high | Delay=yes),0.4796
-"P(Delay=yes | Zone=centre, Weather=rain, RushHour=yes)",0.632
+"P(Delay=yes | Weather=rain, RushHour=yes)",0.5074
+"P(Delay=yes | Weather=clear, RushHour=no)",0.2061
+"P(Delay=yes | Congestion=high, SchoolZone=yes)",0.8643
+P(Congestion=high | Delay=yes),0.4521
+"P(Delay=yes | Zone=centre, Weather=rain, RushHour=yes)",0.6193

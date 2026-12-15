@@ -2,42 +2,43 @@
  "stamp": "Asjid Siddique (511847) | Ibrahim Masood (511880)",
  "seed": 1023727,
  "official": {
-  "instance_id": "83fa25a2",
-  "grid_size": 39,
+  "instance_id": "90fbe582",
+  "grid_size": 32,
   "terrain_cost": {
    "road": 1,
    "grass": 2,
-   "mud": 3,
+   "mud": 4,
    "ford": 9
   },
-  "obstacle_density": 0.193,
+  "obstacle_density": 0.296,
   "assigned_twists": [
-   "fuel_limit_with_charging_stations",
-   "wind_drift"
+   "fog_partial_observability",
+   "one_way_streets"
   ],
-  "unsupported_twists": [],
+  "unsupported_twists": [
+   "fog_partial_observability",
+   "one_way_streets"
+  ],
   "third_twist": "traffic"
  },
  "twists_enabled": [
-  "fuel",
-  "wind_drift",
   "traffic"
  ],
  "A": {
   "benchmark": {
    "grid_shape": [
-    312,
-    312
+    256,
+    256
    ],
-   "loop_ms": 21.844574870000127,
-   "vectorised_ms": 0.08516584000005878,
-   "speedup": 256.4945624910768
+   "loop_ms": 16.001558243333324,
+   "vectorised_ms": 0.10716936000003822,
+   "speedup": 149.31094338276927
   },
   "peas": {
    "Performance": "Total travel cost (sum of terrain costs plus the penalties of the active twists) to deliver every parcel; stay within the fuel limit; win the race against the rival; minimise replans.",
-   "Environment": "39x39 grid city (roads, grass, mud, fords = shallow river crossings, blocked water/houses), 5 stops, one interceptor rival, slip probability 0.12. Twists: Fuel limit with charging stations; Wind drift; Traffic congestion (our own third twist).",
-   "Actuators": "Move UP / DOWN / LEFT / RIGHT (may slip sideways); deliver a parcel by entering its stop cell; refuel at a station.",
-   "Sensors": "Own cell, terrain costs, delivered / pending stops, rival position, fuel gauge, wind direction, traffic level of each cell; a slip is observed only after the move."
+   "Environment": "32x32 grid city (roads, grass, mud, fords = shallow river crossings, blocked water/houses), 4 stops, one blocker rival, slip probability 0.28. Twists: Traffic congestion (our own third twist).",
+   "Actuators": "Move UP / DOWN / LEFT / RIGHT (may slip sideways); deliver a parcel by entering its stop cell.",
+   "Sensors": "Own cell, terrain costs, delivered / pending stops, rival position, traffic level of each cell; a slip is observed only after the move."
   },
   "env": [
    [
@@ -46,19 +47,19 @@
    ],
    [
     "Determinism",
-    "Stochastic: moves slip with probability p and the wind pushes the truck one extra cell with probability q; the planners assume deterministic moves and replan after every slip."
+    "Stochastic: moves slip with probability p; the planners assume deterministic moves and replan after every slip."
    ],
    [
     "Episodic / sequential",
-    "Sequential: a move changes the delivered set, the fuel level, the position (wind pushes) and so every later cost."
+    "Sequential: a move changes the delivered set and so every later cost."
    ],
    [
     "Static / dynamic",
-    "Dynamic: the rival moves and the wind moves the truck while the agent plans / executes."
+    "Dynamic: the rival moves while the agent plans / executes."
    ],
    [
     "Discrete / continuous",
-    "Discrete: grid cells, unit moves, integer costs, integer fuel."
+    "Discrete: grid cells, unit moves, integer costs."
    ],
    [
     "Agents",
@@ -78,8 +79,8 @@
     "nodes_expanded": 232,
     "stored_states": 259,
     "largest_frontier": 28,
-    "runtime_ms": 5.31,
-    "peak_memory_KB": 45.7
+    "runtime_ms": 3.43,
+    "peak_memory_KB": 45.5
    },
    {
     "algorithm": "DFS",
@@ -89,7 +90,7 @@
     "nodes_expanded": 82,
     "stored_states": 0,
     "largest_frontier": 37,
-    "runtime_ms": 1.0,
+    "runtime_ms": 0.9,
     "peak_memory_KB": 19.7
    },
    {
@@ -100,7 +101,7 @@
     "nodes_expanded": 234,
     "stored_states": 275,
     "largest_frontier": 42,
-    "runtime_ms": 3.48,
+    "runtime_ms": 3.39,
     "peak_memory_KB": 34.5
    },
    {
@@ -111,7 +112,7 @@
     "nodes_expanded": 571,
     "stored_states": 0,
     "largest_frontier": 25,
-    "runtime_ms": 7.65,
+    "runtime_ms": 6.87,
     "peak_memory_KB": 12.2
    },
    {
@@ -122,8 +123,8 @@
     "nodes_expanded": 85186,
     "stored_states": 19,
     "largest_frontier": 19,
-    "runtime_ms": 1037.56,
-    "peak_memory_KB": 45.8
+    "runtime_ms": 1290.12,
+    "peak_memory_KB": 43.6
    },
    {
     "algorithm": "Greedy [ours]",
@@ -133,8 +134,8 @@
     "nodes_expanded": 20,
     "stored_states": 31,
     "largest_frontier": 12,
-    "runtime_ms": 2.85,
-    "peak_memory_KB": 20.9
+    "runtime_ms": 4.25,
+    "peak_memory_KB": 19.7
    },
    {
     "algorithm": "A* [ours]",
@@ -144,7 +145,7 @@
     "nodes_expanded": 33,
     "stored_states": 52,
     "largest_frontier": 20,
-    "runtime_ms": 0.84,
+    "runtime_ms": 1.2,
     "peak_memory_KB": 13.6
    },
    {
@@ -155,7 +156,7 @@
     "nodes_expanded": 169,
     "stored_states": 189,
     "largest_frontier": 26,
-    "runtime_ms": 2.94,
+    "runtime_ms": 4.75,
     "peak_memory_KB": 20.3
    },
    {
@@ -166,7 +167,7 @@
     "nodes_expanded": 136,
     "stored_states": 170,
     "largest_frontier": 37,
-    "runtime_ms": 2.77,
+    "runtime_ms": 4.31,
     "peak_memory_KB": 20.8
    },
    {
@@ -177,7 +178,7 @@
     "nodes_expanded": 100,
     "stored_states": 140,
     "largest_frontier": 41,
-    "runtime_ms": 2.08,
+    "runtime_ms": 3.04,
     "peak_memory_KB": 21.5
    },
    {
@@ -188,7 +189,7 @@
     "nodes_expanded": 85,
     "stored_states": 120,
     "largest_frontier": 38,
-    "runtime_ms": 1.83,
+    "runtime_ms": 2.66,
     "peak_memory_KB": 16.7
    }
   ],
@@ -201,9 +202,71 @@
    "ids_states_stored": 19,
    "ids_nodes": 85186,
    "astar_nodes": 33,
-   "ids_peak_kb": 43.5,
+   "ids_peak_kb": 36.4,
    "astar_peak_kb": 7.9
   },
+  "memory_sweep": [
+   {
+    "memory_limit_states": 52,
+    "pct_of_A*_need": 100,
+    "A*_result": "solved, cost 19",
+    "A*_states_stored": 52,
+    "UCS_result": "ABORTED (memory)",
+    "UCS_states_needed": 275,
+    "IDS_result": "solved, cost 26",
+    "IDS_states_stored": 19,
+    "IDS_nodes": 85186,
+    "optimal_cost": 19.0
+   },
+   {
+    "memory_limit_states": 39,
+    "pct_of_A*_need": 75,
+    "A*_result": "ABORTED (memory)",
+    "A*_states_stored": 40,
+    "UCS_result": "ABORTED (memory)",
+    "UCS_states_needed": 275,
+    "IDS_result": "solved, cost 26",
+    "IDS_states_stored": 19,
+    "IDS_nodes": 85186,
+    "optimal_cost": 19.0
+   },
+   {
+    "memory_limit_states": 26,
+    "pct_of_A*_need": 50,
+    "A*_result": "ABORTED (memory)",
+    "A*_states_stored": 27,
+    "UCS_result": "ABORTED (memory)",
+    "UCS_states_needed": 275,
+    "IDS_result": "solved, cost 26",
+    "IDS_states_stored": 19,
+    "IDS_nodes": 85186,
+    "optimal_cost": 19.0
+   },
+   {
+    "memory_limit_states": 13,
+    "pct_of_A*_need": 25,
+    "A*_result": "ABORTED (memory)",
+    "A*_states_stored": 14,
+    "UCS_result": "ABORTED (memory)",
+    "UCS_states_needed": 275,
+    "IDS_result": "ABORTED (memory)",
+    "IDS_states_stored": 19,
+    "IDS_nodes": 85186,
+    "optimal_cost": 19.0
+   },
+   {
+    "memory_limit_states": 5,
+    "pct_of_A*_need": 10,
+    "A*_result": "ABORTED (memory)",
+    "A*_states_stored": 6,
+    "UCS_result": "ABORTED (memory)",
+    "UCS_states_needed": 275,
+    "IDS_result": "ABORTED (memory)",
+    "IDS_states_stored": 19,
+    "IDS_nodes": 85186,
+    "optimal_cost": 19.0
+   }
+  ],
   "consistency": [
    {
     "instance": "instance",
@@ -238,878 +301,754 @@
    {
     "instance": "city",
     "heuristic": "ours",
-    "transitions_checked": 123248,
+    "transitions_checked": 31384,
     "violations": 0
    },
    {
     "instance": "city",
     "heuristic": "mst_with_agent",
-    "transitions_checked": 123248,
-    "violations": 5653
+    "transitions_checked": 31384,
+    "violations": 1499
    },
    {
     "instance": "city",
     "heuristic": "nearest_stop",
-    "transitions_checked": 123248,
+    "transitions_checked": 31384,
     "violations": 0
    },
    {
     "instance": "city",
     "heuristic": "farthest_stop",
-    "transitions_checked": 123248,
+    "transitions_checked": 31384,
     "violations": 0
    },
    {
     "instance": "city",
     "heuristic": "inadmissible_x3",
-    "transitions_checked": 123248,
-    "violations": 50814
+    "transitions_checked": 31384,
+    "violations": 13069
    }
   ],
-  "combined_route_cost": 311.0,
+  "combined_route_cost": 258.0,
   "city_table": [
    {
     "algorithm": "UCS",
     "solved": true,
-    "cost": 180.0,
-    "moves": 117,
-    "nodes_expanded": 24130,
-    "stored_states": 24983,
-    "largest_frontier": 897,
-    "runtime_ms": 499.22,
-    "peak_memory_KB": 4318.2,
+    "cost": 165.0,
+    "moves": 86,
+    "nodes_expanded": 6549,
+    "stored_states": 6820,
+    "largest_frontier": 313,
+    "runtime_ms": 153.65,
+    "peak_memory_KB": 988.7,
     "twists": "no twists"
    },
    {
     "algorithm": "A* ours",
     "solved": true,
-    "cost": 180.0,
-    "moves": 117,
-    "nodes_expanded": 2342,
-    "stored_states": 2719,
-    "largest_frontier": 429,
-    "runtime_ms": 76.37,
-    "peak_memory_KB": 631.3,
+    "cost": 165.0,
+    "moves": 86,
+    "nodes_expanded": 1174,
+    "stored_states": 1344,
+    "largest_frontier": 180,
+    "runtime_ms": 37.98,
+    "peak_memory_KB": 283.9,
     "twists": "no twists"
    },
    {
     "algorithm": "A* farthest",
     "solved": true,
-    "cost": 180.0,
-    "moves": 117,
-    "nodes_expanded": 6384,
-    "stored_states": 7112,
-    "largest_frontier": 788,
-    "runtime_ms": 184.75,
-    "peak_memory_KB": 1199.2,
+    "cost": 165.0,
+    "moves": 86,
+    "nodes_expanded": 1537,
+    "stored_states": 1720,
+    "largest_frontier": 204,
+    "runtime_ms": 65.28,
+    "peak_memory_KB": 208.0,
     "twists": "no twists"
    },
    {
     "algorithm": "A* nearest",
     "solved": true,
-    "cost": 180.0,
-    "moves": 117,
-    "nodes_expanded": 15126,
-    "stored_states": 16084,
-    "largest_frontier": 1038,
-    "runtime_ms": 441.42,
-    "peak_memory_KB": 2570.1,
+    "cost": 165.0,
+    "moves": 86,
+    "nodes_expanded": 3064,
+    "stored_states": 3319,
+    "largest_frontier": 279,
+    "runtime_ms": 134.61,
+    "peak_memory_KB": 473.4,
     "twists": "no twists"
    },
    {
     "algorithm": "Greedy ours",
     "solved": true,
-    "cost": 282.0,
-    "moves": 135,
-    "nodes_expanded": 518,
-    "stored_states": 711,
-    "largest_frontier": 194,
-    "runtime_ms": 12.59,
-    "peak_memory_KB": 247.3,
+    "cost": 225.0,
+    "moves": 101,
+    "nodes_expanded": 232,
+    "stored_states": 338,
+    "largest_frontier": 107,
+    "runtime_ms": 7.4,
+    "peak_memory_KB": 137.7,
     "twists": "no twists"
    },
    {
     "algorithm": "A* ours",
     "solved": true,
-    "cost": 183.0,
-    "moves": 119,
-    "nodes_expanded": 4430,
-    "stored_states": 12174,
-    "largest_frontier": 1613,
-    "runtime_ms": 223.64,
-    "peak_memory_KB": 3512.3,
+    "cost": 165.0,
+    "moves": 86,
+    "nodes_expanded": 2537,
+    "stored_states": 6336,
+    "largest_frontier": 666,
+    "runtime_ms": 145.08,
+    "peak_memory_KB": 1672.9,
     "twists": "fuel (assigned)"
    },
    {
     "algorithm": "A* farthest",
     "solved": true,
-    "cost": 183.0,
-    "moves": 119,
-    "nodes_expanded": 12832,
-    "stored_states": 34431,
-    "largest_frontier": 2536,
-    "runtime_ms": 795.32,
-    "peak_memory_KB": 7975.0,
+    "cost": 165.0,
+    "moves": 86,
+    "nodes_expanded": 3340,
+    "stored_states": 8319,
+    "largest_frontier": 965,
+    "runtime_ms": 170.0,
+    "peak_memory_KB": 1757.0,
     "twists": "fuel (assigned)"
    },
    {
     "algorithm": "Greedy ours",
     "solved": true,
-    "cost": 308.0,
-    "moves": 155,
-    "nodes_expanded": 14640,
-    "stored_states": 17713,
-    "largest_frontier": 3074,
-    "runtime_ms": 329.56,
-    "peak_memory_KB": 3458.0,
+    "cost": 225.0,
+    "moves": 101,
+    "nodes_expanded": 35633,
+    "stored_states": 43647,
+    "largest_frontier": 8015,
+    "runtime_ms": 1526.66,
+    "peak_memory_KB": 9956.1,
     "twists": "fuel (assigned)"
    },
    {
     "algorithm": "UCS",
     "solved": true,
-    "cost": 216.0,
-    "moves": 115,
-    "nodes_expanded": 24200,
-    "stored_states": 25087,
-    "largest_frontier": 950,
-    "runtime_ms": 439.05,
-    "peak_memory_KB": 4298.2,
+    "cost": 190.0,
+    "moves": 86,
+    "nodes_expanded": 6605,
+    "stored_states": 6866,
+    "largest_frontier": 295,
+    "runtime_ms": 194.09,
+    "peak_memory_KB": 985.1,
     "twists": "wind_drift (assigned)"
    },
    {
     "algorithm": "A* ours",
     "solved": true,
-    "cost": 216.0,
-    "moves": 115,
-    "nodes_expanded": 3772,
-    "stored_states": 4326,
-    "largest_frontier": 637,
-    "runtime_ms": 174.32,
-    "peak_memory_KB": 1208.4,
+    "cost": 190.0,
+    "moves": 86,
+    "nodes_expanded": 1444,
+    "stored_states": 1618,
+    "largest_frontier": 185,
+    "runtime_ms": 68.41,
+    "peak_memory_KB": 309.3,
     "twists": "wind_drift (assigned)"
    },
    {
     "algorithm": "A* farthest",
     "solved": true,
-    "cost": 216.0,
-    "moves": 115,
-    "nodes_expanded": 7995,
-    "stored_states": 8797,
-    "largest_frontier": 891,
-    "runtime_ms": 235.97,
-    "peak_memory_KB": 1424.6,
+    "cost": 190.0,
+    "moves": 86,
+    "nodes_expanded": 1916,
+    "stored_states": 2166,
+    "largest_frontier": 264,
+    "runtime_ms": 82.8,
+    "peak_memory_KB": 244.8,
     "twists": "wind_drift (assigned)"
    },
    {
     "algorithm": "A* nearest",
     "solved": true,
-    "cost": 216.0,
-    "moves": 115,
-    "nodes_expanded": 16061,
-    "stored_states": 16956,
-    "largest_frontier": 996,
-    "runtime_ms": 461.07,
-    "peak_memory_KB": 2649.3,
+    "cost": 190.0,
+    "moves": 86,
+    "nodes_expanded": 3331,
+    "stored_states": 3645,
+    "largest_frontier": 336,
+    "runtime_ms": 146.37,
+    "peak_memory_KB": 517.6,
     "twists": "wind_drift (assigned)"
    },
    {
     "algorithm": "Greedy ours",
     "solved": true,
-    "cost": 324.0,
-    "moves": 135,
-    "nodes_expanded": 518,
-    "stored_states": 711,
-    "largest_frontier": 194,
-    "runtime_ms": 10.99,
-    "peak_memory_KB": 101.7,
+    "cost": 258.0,
+    "moves": 101,
+    "nodes_expanded": 232,
+    "stored_states": 338,
+    "largest_frontier": 107,
+    "runtime_ms": 7.1,
+    "peak_memory_KB": 65.7,
     "twists": "wind_drift (assigned)"
    },
    {
     "algorithm": "UCS",
     "solved": true,
-    "cost": 270.0,
-    "moves": 113,
-    "nodes_expanded": 24720,
-    "stored_states": 25372,
-    "largest_frontier": 665,
-    "runtime_ms": 439.1,
-    "peak_memory_KB": 4297.6,
+    "cost": 233.0,
+    "moves": 80,
+    "nodes_expanded": 5491,
+    "stored_states": 5757,
+    "largest_frontier": 268,
+    "runtime_ms": 157.43,
+    "peak_memory_KB": 968.0,
     "twists": "traffic (3rd twist)"
    },
    {
     "algorithm": "A* ours",
     "solved": true,
-    "cost": 270.0,
-    "moves": 113,
-    "nodes_expanded": 1078,
-    "stored_states": 1284,
-    "largest_frontier": 232,
-    "runtime_ms": 134.42,
-    "peak_memory_KB": 669.3,
+    "cost": 233.0,
+    "moves": 80,
+    "nodes_expanded": 490,
+    "stored_states": 595,
+    "largest_frontier": 113,
+    "runtime_ms": 100.24,
+    "peak_memory_KB": 335.8,
     "twists": "traffic (3rd twist)"
    },
    {
     "algorithm": "A* farthest",
     "solved": true,
-    "cost": 270.0,
-    "moves": 113,
-    "nodes_expanded": 7388,
-    "stored_states": 8033,
-    "largest_frontier": 718,
-    "runtime_ms": 207.92,
-    "peak_memory_KB": 1272.3,
+    "cost": 233.0,
+    "moves": 80,
+    "nodes_expanded": 1079,
+    "stored_states": 1230,
+    "largest_frontier": 164,
+    "runtime_ms": 48.73,
+    "peak_memory_KB": 127.8,
     "twists": "traffic (3rd twist)"
    },
    {
     "algorithm": "A* nearest",
     "solved": true,
-    "cost": 270.0,
-    "moves": 113,
-    "nodes_expanded": 16116,
-    "stored_states": 16905,
-    "largest_frontier": 912,
-    "runtime_ms": 523.56,
-    "peak_memory_KB": 2647.4,
+    "cost": 233.0,
+    "moves": 80,
+    "nodes_expanded": 2519,
+    "stored_states": 2745,
+    "largest_frontier": 241,
+    "runtime_ms": 111.64,
+    "peak_memory_KB": 449.4,
     "twists": "traffic (3rd twist)"
    },
    {
     "algorithm": "Greedy ours",
     "solved": true,
-    "cost": 382.0,
-    "moves": 137,
-    "nodes_expanded": 340,
-    "stored_states": 501,
-    "largest_frontier": 162,
-    "runtime_ms": 7.46,
-    "peak_memory_KB": 156.6,
+    "cost": 254.0,
+    "moves": 80,
+    "nodes_expanded": 117,
+    "stored_states": 199,
+    "largest_frontier": 83,
+    "runtime_ms": 3.76,
+    "peak_memory_KB": 26.5,
     "twists": "traffic (3rd twist)"
    },
    {
     "algorithm": "UCS",
     "solved": true,
-    "cost": 210.0,
-    "moves": 115,
-    "nodes_expanded": 144052,
-    "stored_states": 148808,
-    "largest_frontier": 5357,
-    "runtime_ms": 3865.06,
-    "peak_memory_KB": 22702.6,
+    "cost": 194.0,
+    "moves": 90,
+    "nodes_expanded": 37011,
+    "stored_states": 38713,
+    "largest_frontier": 1932,
+    "runtime_ms": 1285.6,
+    "peak_memory_KB": 5959.3,
     "twists": "rush_hour (optional)"
    },
    {
     "algorithm": "A* ours",
     "solved": true,
-    "cost": 210.0,
-    "moves": 115,
-    "nodes_expanded": 23404,
-    "stored_states": 26740,
-    "largest_frontier": 4018,
-    "runtime_ms": 736.16,
-    "peak_memory_KB": 6029.9,
+    "cost": 194.0,
+    "moves": 90,
+    "nodes_expanded": 8214,
+    "stored_states": 9216,
+    "largest_frontier": 1174,
+    "runtime_ms": 376.73,
+    "peak_memory_KB": 1767.0,
     "twists": "rush_hour (optional)"
    },
    {
     "algorithm": "A* farthest",
     "solved": true,
-    "cost": 210.0,
-    "moves": 115,
-    "nodes_expanded": 48727,
-    "stored_states": 53022,
-    "largest_frontier": 5338,
-    "runtime_ms": 1833.17,
-    "peak_memory_KB": 10290.6,
+    "cost": 194.0,
+    "moves": 90,
+    "nodes_expanded": 10340,
+    "stored_states": 11697,
+    "largest_frontier": 1563,
+    "runtime_ms": 328.13,
+    "peak_memory_KB": 2392.4,
     "twists": "rush_hour (optional)"
    },
    {
     "algorithm": "A* nearest",
     "solved": true,
-    "cost": 210.0,
-    "moves": 115,
-    "nodes_expanded": 95993,
-    "stored_states": 101809,
-    "largest_frontier": 6883,
-    "runtime_ms": 3753.02,
-    "peak_memory_KB": 19394.4,
+    "cost": 194.0,
+    "moves": 90,
+    "nodes_expanded": 18449,
+    "stored_states": 19998,
+    "largest_frontier": 1830,
+    "runtime_ms": 610.02,
+    "peak_memory_KB": 3333.0,
     "twists": "rush_hour (optional)"
    },
    {
     "algorithm": "Greedy ours",
     "solved": true,
-    "cost": 323.0,
-    "moves": 135,
-    "nodes_expanded": 2711,
-    "stored_states": 3555,
-    "largest_frontier": 845,
-    "runtime_ms": 60.78,
-    "peak_memory_KB": 549.8,
+    "cost": 261.0,
+    "moves": 101,
+    "nodes_expanded": 1021,
+    "stored_states": 1410,
+    "largest_frontier": 390,
+    "runtime_ms": 21.13,
+    "peak_memory_KB": 254.9,
     "twists": "rush_hour (optional)"
    },
    {
     "algorithm": "A* ours",
     "solved": true,
-    "cost": 311.0,
-    "moves": 115,
-    "nodes_expanded": 5940,
-    "stored_states": 14609,
-    "largest_frontier": 2111,
-    "runtime_ms": 265.11,
-    "peak_memory_KB": 3767.6,
+    "cost": 258.0,
+    "moves": 84,
+    "nodes_expanded": 2609,
+    "stored_states": 5933,
+    "largest_frontier": 977,
+    "runtime_ms": 106.68,
+    "peak_memory_KB": 1497.7,
     "twists": "fuel+wind+traffic"
    }
   ],
   "city_route": {
-   "cost": 180.0,
-   "moves": 117,
+   "cost": 165.0,
+   "moves": 86,
    "cells": [
     [
-     4,
-     27
-    ],
-    [
-     5,
-     27
-    ],
-    [
-     6,
-     27
-    ],
-    [
-     6,
-     28
-    ],
-    [
-     7,
-     28
-    ],
-    [
-     7,
-     29
-    ],
-    [
-     7,
-     30
-    ],
-    [
-     7,
-     31
-    ],
-    [
-     8,
-     31
-    ],
-    [
-     9,
-     31
-    ],
-    [
-     10,
-     31
-    ],
-    [
-     11,
-     31
-    ],
-    [
-     12,
-     31
-    ],
-    [
-     13,
-     31
-    ],
-    [
-     14,
-     31
-    ],
-    [
-     15,
-     31
-    ],
-    [
-     16,
-     31
-    ],
-    [
-     16,
-     32
-    ],
-    [
-     17,
-     32
-    ],
-    [
-     17,
-     33
-    ],
-    [
-     17,
-     34
-    ],
-    [
-     18,
-     34
-    ],
-    [
-     19,
-     34
-    ],
-    [
-     19,
-     35
-    ],
-    [
-     20,
-     35
-    ],
-    [
-     20,
-     36
-    ],
-    [
-     20,
-     37
-    ],
-    [
-     20,
-     38
-    ],
-    [
-     21,
-     38
-    ],
-    [
-     22,
-     38
-    ],
-    [
-     23,
-     38
-    ],
-    [
-     24,
-     38
-    ],
-    [
-     24,
-     37
-    ],
-    [
-     25,
-     37
+     27,
+     2
     ],
     [
      26,
-     37
-    ],
-    [
-     26,
-     36
-    ],
-    [
-     27,
-     36
-    ],
-    [
-     27,
-     35
-    ],
-    [
-     27,
-     34
-    ],
-    [
-     27,
-     35
-    ],
-    [
-     27,
-     36
-    ],
-    [
-     28,
-     36
-    ],
-    [
-     29,
-     36
-    ],
-    [
-     30,
-     36
-    ],
-    [
-     31,
-     36
-    ],
-    [
-     32,
-     36
-    ],
-    [
-     32,
-     35
-    ],
-    [
-     32,
-     34
-    ],
-    [
-     32,
-     33
-    ],
-    [
-     32,
-     32
-    ],
-    [
-     32,
-     31
-    ],
-    [
-     33,
-     31
-    ],
-    [
-     34,
-     31
-    ],
-    [
-     35,
-     31
-    ],
-    [
-     35,
-     32
-    ],
-    [
-     36,
-     32
-    ],
-    [
-     36,
-     33
-    ],
-    [
-     36,
-     34
-    ],
-    [
-     36,
-     35
-    ],
-    [
-     36,
-     36
-    ],
-    [
-     36,
-     37
-    ],
-    [
-     36,
-     38
-    ],
-    [
-     36,
-     37
-    ],
-    [
-     36,
-     36
-    ],
-    [
-     36,
-     35
-    ],
-    [
-     36,
-     34
-    ],
-    [
-     36,
-     33
-    ],
-    [
-     36,
-     32
-    ],
-    [
-     35,
-     32
-    ],
-    [
-     34,
-     32
-    ],
-    [
-     34,
-     31
-    ],
-    [
-     33,
-     31
-    ],
-    [
-     32,
-     31
-    ],
-    [
-     31,
-     31
-    ],
-    [
-     31,
-     30
-    ],
-    [
-     30,
-     30
-    ],
-    [
-     29,
-     30
-    ],
-    [
-     29,
-     29
-    ],
-    [
-     29,
-     28
-    ],
-    [
-     28,
-     28
-    ],
-    [
-     27,
-     28
-    ],
-    [
-     27,
-     27
-    ],
-    [
-     27,
-     26
-    ],
-    [
-     27,
-     25
-    ],
-    [
-     27,
-     24
-    ],
-    [
-     28,
-     24
-    ],
-    [
-     28,
-     23
-    ],
-    [
-     28,
-     22
-    ],
-    [
-     29,
-     22
-    ],
-    [
-     29,
-     21
-    ],
-    [
-     29,
-     20
-    ],
-    [
-     29,
-     19
-    ],
-    [
-     29,
-     18
-    ],
-    [
-     29,
-     17
-    ],
-    [
-     29,
-     16
-    ],
-    [
-     28,
-     16
-    ],
-    [
-     27,
-     16
-    ],
-    [
-     26,
-     16
+     2
     ],
     [
      25,
-     16
+     2
     ],
     [
      25,
-     15
+     3
     ],
     [
      24,
-     15
-    ],
-    [
-     24,
-     14
-    ],
-    [
-     24,
-     13
-    ],
-    [
-     24,
-     12
-    ],
-    [
-     24,
-     11
-    ],
-    [
-     24,
-     10
-    ],
-    [
-     24,
-     9
+     3
     ],
     [
      23,
-     9
+     3
     ],
     [
      23,
-     8
+     4
+    ],
+    [
+     23,
+     5
     ],
     [
      22,
-     8
-    ],
-    [
-     22,
-     7
-    ],
-    [
-     21,
-     7
-    ],
-    [
-     21,
-     6
+     5
     ],
     [
      21,
      5
     ],
     [
-     21,
+     20,
+     5
+    ],
+    [
+     20,
      4
     ],
     [
-     22,
+     19,
      4
     ],
     [
-     22,
-     3
+     18,
+     4
     ],
     [
-     23,
-     3
+     18,
+     5
+    ],
+    [
+     18,
+     6
+    ],
+    [
+     17,
+     6
+    ],
+    [
+     16,
+     6
+    ],
+    [
+     15,
+     6
+    ],
+    [
+     15,
+     7
+    ],
+    [
+     15,
+     8
+    ],
+    [
+     15,
+     9
+    ],
+    [
+     14,
+     9
+    ],
+    [
+     13,
+     9
+    ],
+    [
+     12,
+     9
+    ],
+    [
+     12,
+     8
+    ],
+    [
+     12,
+     7
+    ],
+    [
+     11,
+     7
+    ],
+    [
+     11,
+     6
+    ],
+    [
+     11,
+     5
+    ],
+    [
+     10,
+     5
+    ],
+    [
+     9,
+     5
+    ],
+    [
+     9,
+     6
+    ],
+    [
+     8,
+     6
+    ],
+    [
+     7,
+     6
+    ],
+    [
+     7,
+     7
+    ],
+    [
+     6,
+     7
+    ],
+    [
+     5,
+     7
+    ],
+    [
+     5,
+     6
+    ],
+    [
+     5,
+     5
+    ],
+    [
+     5,
+     6
+    ],
+    [
+     5,
+     7
+    ],
+    [
+     6,
+     7
+    ],
+    [
+     6,
+     8
+    ],
+    [
+     7,
+     8
+    ],
+    [
+     7,
+     9
+    ],
+    [
+     7,
+     10
+    ],
+    [
+     7,
+     11
+    ],
+    [
+     7,
+     12
+    ],
+    [
+     7,
+     13
+    ],
+    [
+     7,
+     14
+    ],
+    [
+     7,
+     15
+    ],
+    [
+     8,
+     15
+    ],
+    [
+     9,
+     15
+    ],
+    [
+     10,
+     15
+    ],
+    [
+     11,
+     15
+    ],
+    [
+     12,
+     15
+    ],
+    [
+     13,
+     15
+    ],
+    [
+     13,
+     16
+    ],
+    [
+     14,
+     16
+    ],
+    [
+     14,
+     17
+    ],
+    [
+     14,
+     18
+    ],
+    [
+     14,
+     19
+    ],
+    [
+     14,
+     20
+    ],
+    [
+     14,
+     21
+    ],
+    [
+     13,
+     21
+    ],
+    [
+     14,
+     21
+    ],
+    [
+     14,
+     22
+    ],
+    [
+     14,
+     23
+    ],
+    [
+     14,
+     24
+    ],
+    [
+     13,
+     24
+    ],
+    [
+     12,
+     24
+    ],
+    [
+     12,
+     25
+    ],
+    [
+     12,
+     26
+    ],
+    [
+     13,
+     26
+    ],
+    [
+     13,
+     27
+    ],
+    [
+     14,
+     27
+    ],
+    [
+     14,
+     28
+    ],
+    [
+     15,
+     28
+    ],
+    [
+     16,
+     28
+    ],
+    [
+     17,
+     28
+    ],
+    [
+     18,
+     28
+    ],
+    [
+     19,
+     28
+    ],
+    [
+     19,
+     29
+    ],
+    [
+     20,
+     29
+    ],
+    [
+     20,
+     30
+    ],
+    [
+     20,
+     31
     ]
    ]
   },
   "twist_table": [
    {
     "twist": "none",
-    "A*_cost": 180.0,
-    "UCS_cost": 180.0,
+    "A*_cost": 165.0,
+    "UCS_cost": 165.0,
     "A*_optimal": true,
-    "A*_nodes": 2342,
+    "A*_nodes": 1174,
     "runs": 20,
-    "sim_cost_mean": 236.4,
-    "sim_cost_ci95": 9.9,
-    "replans": 17.4,
-    "slips": 17.4,
+    "sim_cost_mean": 356.6,
+    "sim_cost_ci95": 23.2,
+    "replans": 50.4,
+    "slips": 50.4,
     "wind_pushes": 0.0,
     "refuel_detours": 0.0,
     "completed_pct": 100
    },
    {
     "twist": "fuel",
-    "A*_cost": 183.0,
+    "A*_cost": 165.0,
     "UCS_cost": "-",
     "A*_optimal": true,
-    "A*_nodes": 4430,
+    "A*_nodes": 2537,
     "runs": 10,
-    "sim_cost_mean": 327.2,
-    "sim_cost_ci95": 82.2,
-    "replans": 21.6,
-    "slips": 24.4,
+    "sim_cost_mean": 361.6,
+    "sim_cost_ci95": 43.3,
+    "replans": 50.4,
+    "slips": 50.4,
     "wind_pushes": 0.0,
-    "refuel_detours": 4.6,
-    "completed_pct": 80
+    "refuel_detours": 0.0,
+    "completed_pct": 100
    },
    {
     "twist": "wind_drift",
-    "A*_cost": 216.0,
-    "UCS_cost": 216.0,
+    "A*_cost": 190.0,
+    "UCS_cost": 190.0,
     "A*_optimal": true,
-    "A*_nodes": 3772,
+    "A*_nodes": 1444,
     "runs": 20,
-    "sim_cost_mean": 331.7,
-    "sim_cost_ci95": 15.9,
-    "replans": 37.5,
-    "slips": 18.9,
-    "wind_pushes": 21.4,
+    "sim_cost_mean": 499.8,
+    "sim_cost_ci95": 52.5,
+    "replans": 74.8,
+    "slips": 59.4,
+    "wind_pushes": 21.6,
     "refuel_detours": 0.0,
     "completed_pct": 100
    },
    {
     "twist": "traffic",
-    "A*_cost": 270.0,
-    "UCS_cost": 270.0,
+    "A*_cost": 233.0,
+    "UCS_cost": 233.0,
     "A*_optimal": true,
-    "A*_nodes": 1078,
+    "A*_nodes": 490,
     "runs": 20,
-    "sim_cost_mean": 348.0,
-    "sim_cost_ci95": 12.1,
-    "replans": 17.1,
-    "slips": 17.1,
+    "sim_cost_mean": 489.9,
+    "sim_cost_ci95": 31.5,
+    "replans": 46.8,
+    "slips": 46.8,
     "wind_pushes": 0.0,
     "refuel_detours": 0.0,
     "completed_pct": 100
    },
    {
     "twist": "fuel+wind_drift+traffic",
-    "A*_cost": 311.0,
+    "A*_cost": 258.0,
     "UCS_cost": "-",
     "A*_optimal": true,
-    "A*_nodes": 5940,
+    "A*_nodes": 2609,
     "runs": 5,
-    "sim_cost_mean": 731.8,
-    "sim_cost_ci95": 374.1,
-    "replans": 51.4,
-    "slips": 28.4,
-    "wind_pushes": 32.0,
-    "refuel_detours": 7.0,
-    "completed_pct": 80
+    "sim_cost_mean": 656.4,
+    "sim_cost_ci95": 144.2,
+    "replans": 74.8,
+    "slips": 59.6,
+    "wind_pushes": 21.6,
+    "refuel_detours": 0.0,
+    "completed_pct": 100
    }
   ],
   "inadmissible": {
@@ -1127,7 +1066,7 @@
   {
    "slip": 0.0,
    "runs": 20,
-   "cost_mean": 180.0,
+   "cost_mean": 165.0,
    "cost_ci95": 0.0,
    "extra_cost_vs_no_slip": 0.0,
    "replans": 0.0,
@@ -1136,47 +1075,47 @@
   {
    "slip": 0.1,
    "runs": 20,
-   "cost_mean": 235.2,
-   "cost_ci95": 8.5,
-   "extra_cost_vs_no_slip": 55.2,
-   "replans": 15.4,
-   "slips": 15.4
+   "cost_mean": 210.7,
+   "cost_ci95": 9.2,
+   "extra_cost_vs_no_slip": 45.7,
+   "replans": 11.7,
+   "slips": 11.7
   },
   {
    "slip": 0.2,
    "runs": 20,
-   "cost_mean": 309.6,
-   "cost_ci95": 10.8,
-   "extra_cost_vs_no_slip": 129.6,
-   "replans": 37.0,
-   "slips": 37.0
+   "cost_mean": 261.9,
+   "cost_ci95": 14.3,
+   "extra_cost_vs_no_slip": 96.9,
+   "replans": 26.4,
+   "slips": 26.4
   },
   {
    "slip": 0.3,
    "runs": 20,
-   "cost_mean": 429.5,
-   "cost_ci95": 20.3,
-   "extra_cost_vs_no_slip": 249.5,
-   "replans": 72.4,
-   "slips": 72.4
+   "cost_mean": 378.4,
+   "cost_ci95": 26.2,
+   "extra_cost_vs_no_slip": 213.4,
+   "replans": 53.6,
+   "slips": 53.6
   },
   {
    "slip": 0.4,
    "runs": 20,
-   "cost_mean": 670.4,
-   "cost_ci95": 58.0,
-   "extra_cost_vs_no_slip": 490.4,
-   "replans": 141.5,
-   "slips": 141.5
+   "cost_mean": 624.0,
+   "cost_ci95": 53.6,
+   "extra_cost_vs_no_slip": 459.0,
+   "replans": 116.4,
+   "slips": 116.4
   },
   {
    "slip": 0.5,
    "runs": 20,
-   "cost_mean": 1189.8,
-   "cost_ci95": 66.1,
-   "extra_cost_vs_no_slip": 1009.8,
-   "replans": 278.8,
-   "slips": 279.0
+   "cost_mean": 1155.0,
+   "cost_ci95": 109.8,
+   "extra_cost_vs_no_slip": 990.0,
+   "replans": 248.1,
+   "slips": 248.1
   }
  ],
  "E": {
@@ -1188,12 +1127,12 @@
     "nodes": "1345.7 \u00b1 147.2",
     "nodes_mean": 1345.7,
     "nodes_hw": 147.18697705937822,
-    "runtime_ms": "19.6 \u00b1 2.3",
-    "runtime_ms_mean": 19.61337336667081,
-    "runtime_ms_hw": 2.257955305489141,
-    "peak_KB": "163.8 \u00b1 17.1",
-    "peak_KB_mean": 163.81979166666667,
-    "peak_KB_hw": 17.11919629680689,
+    "runtime_ms": "21.2 \u00b1 2.3",
+    "runtime_ms_mean": 21.20435446666799,
+    "runtime_ms_hw": 2.2981924954535833,
+    "peak_KB": "164.2 \u00b1 17.3",
+    "peak_KB_mean": 164.225,
+    "peak_KB_hw": 17.26903068018768,
     "cost": "38.3 \u00b1 2.8",
     "cost_mean": 38.3,
     "cost_hw": 2.7738511656904428
@@ -1205,12 +1144,12 @@
     "nodes": "83.8 \u00b1 24.2",
     "nodes_mean": 83.83333333333333,
     "nodes_hw": 24.200692094679262,
-    "runtime_ms": "11.8 \u00b1 0.6",
-    "runtime_ms_mean": 11.841468266667713,
-    "runtime_ms_hw": 0.5994387703437432,
-    "peak_KB": "73.6 \u00b1 5.0",
-    "peak_KB_mean": 73.6109375,
-    "peak_KB_hw": 4.956124207699789,
+    "runtime_ms": "12.4 \u00b1 0.7",
+    "runtime_ms_mean": 12.446177533341066,
+    "runtime_ms_hw": 0.6977361385330969,
+    "peak_KB": "73.5 \u00b1 5.0",
+    "peak_KB_mean": 73.51744791666667,
+    "peak_KB_hw": 4.9638920746271,
     "cost": "38.3 \u00b1 2.8",
     "cost_mean": 38.3,
     "cost_hw": 2.7738511656904428
@@ -1222,9 +1161,9 @@
     "nodes": "130.8 \u00b1 34.7",
     "nodes_mean": 130.83333333333334,
     "nodes_hw": 34.74318498695897,
-    "runtime_ms": "6.0 \u00b1 1.4",
-    "runtime_ms_mean": 6.035432033327955,
-    "runtime_ms_hw": 1.4491774923260587,
+    "runtime_ms": "6.3 \u00b1 1.4",
+    "runtime_ms_mean": 6.261690466662155,
+    "runtime_ms_hw": 1.4395114542290506,
     "peak_KB": "34.9 \u00b1 6.6",
     "peak_KB_mean": 34.911458333333336,
     "peak_KB_hw": 6.594261983131412,
@@ -1239,9 +1178,9 @@
     "nodes": "407.9 \u00b1 81.0",
     "nodes_mean": 407.9,
     "nodes_hw": 80.95616506313473,
-    "runtime_ms": "9.8 \u00b1 1.9",
-    "runtime_ms_mean": 9.846270499986076,
-    "runtime_ms_hw": 1.941752708063959,
+    "runtime_ms": "10.6 \u00b1 2.0",
+    "runtime_ms_mean": 10.601587899996426,
+    "runtime_ms_hw": 1.9798689600694779,
     "peak_KB": "69.3 \u00b1 11.0",
     "peak_KB_mean": 69.32057291666666,
     "peak_KB_hw": 11.015784930620374,
@@ -1256,12 +1195,12 @@
     "nodes": "815.3 \u00b1 106.4",
     "nodes_mean": 815.2666666666667,
     "nodes_hw": 106.42917155271294,
-    "runtime_ms": "19.2 \u00b1 2.5",
-    "runtime_ms_mean": 19.1593595333264,
-    "runtime_ms_hw": 2.5111897404702828,
+    "runtime_ms": "20.4 \u00b1 2.6",
+    "runtime_ms_mean": 20.438278500008284,
+    "runtime_ms_hw": 2.5524944090779824,
     "peak_KB": "117.8 \u00b1 15.7",
-    "peak_KB_mean": 117.80234375,
-    "peak_KB_hw": 15.742739673125302,
+    "peak_KB_mean": 117.7984375,
+    "peak_KB_hw": 15.742838082284745,
     "cost": "38.3 \u00b1 2.8",
     "cost_mean": 38.3,
     "cost_hw": 2.7738511656904428
@@ -1273,12 +1212,12 @@
     "nodes": "40.6 \u00b1 4.2",
     "nodes_mean": 40.6,
     "nodes_hw": 4.196746794768571,
-    "runtime_ms": "1.2 \u00b1 0.1",
-    "runtime_ms_mean": 1.2377586000032654,
-    "runtime_ms_hw": 0.10128637385622685,
+    "runtime_ms": "1.3 \u00b1 0.1",
+    "runtime_ms_mean": 1.3394573333357584,
+    "runtime_ms_hw": 0.13351536700715647,
     "peak_KB": "19.8 \u00b1 2.1",
-    "peak_KB_mean": 19.830208333333335,
-    "peak_KB_hw": 2.145254390606624,
+    "peak_KB_mean": 19.826302083333335,
+    "peak_KB_hw": 2.1442928914544974,
     "cost": "43.4 \u00b1 3.4",
     "cost_mean": 43.4,
     "cost_hw": 3.4090921836582893
@@ -1290,12 +1229,12 @@
     "nodes": "91.1 \u00b1 28.6",
     "nodes_mean": 91.1,
     "nodes_hw": 28.64972487171807,
-    "runtime_ms": "3.4 \u00b1 1.0",
-    "runtime_ms_mean": 3.4414944000104697,
-    "runtime_ms_hw": 1.0286303222964608,
-    "peak_KB": "60.8 \u00b1 16.1",
-    "peak_KB_mean": 60.83203125,
-    "peak_KB_hw": 16.131664906599468,
+    "runtime_ms": "3.7 \u00b1 1.2",
+    "runtime_ms_mean": 3.7417180666636796,
+    "runtime_ms_hw": 1.1513486131480097,
+    "peak_KB": "60.8 \u00b1 16.2",
+    "peak_KB_mean": 60.83046875,
+    "peak_KB_hw": 16.190210757520983,
     "cost": "38.3 \u00b1 2.8",
     "cost_mean": 38.3,
     "cost_hw": 2.7738511656904428
@@ -1307,12 +1246,12 @@
     "nodes": "164.3 \u00b1 31.7",
     "nodes_mean": 164.3,
     "nodes_hw": 31.71552518541799,
-    "runtime_ms": "4.4 \u00b1 0.8",
-    "runtime_ms_mean": 4.427709533320012,
-    "runtime_ms_hw": 0.7991228226332987,
+    "runtime_ms": "4.7 \u00b1 0.8",
+    "runtime_ms_mean": 4.72966839999837,
+    "runtime_ms_hw": 0.8129562127890493,
     "peak_KB": "54.8 \u00b1 9.4",
-    "peak_KB_mean": 54.830989583333334,
-    "peak_KB_hw": 9.448926004472172,
+    "peak_KB_mean": 54.827083333333334,
+    "peak_KB_hw": 9.449399126014049,
     "cost": "45.5 \u00b1 3.4",
     "cost_mean": 45.53333333333333,
     "cost_hw": 3.3880601386972855
@@ -1324,12 +1263,12 @@
     "nodes": "644.2 \u00b1 170.0",
     "nodes_mean": 644.2,
     "nodes_hw": 170.03540098386463,
-    "runtime_ms": "17.6 \u00b1 4.5",
-    "runtime_ms_mean": 17.61812926665698,
-    "runtime_ms_hw": 4.467391818804541,
+    "runtime_ms": "18.7 \u00b1 4.6",
+    "runtime_ms_mean": 18.667091700003386,
+    "runtime_ms_hw": 4.6315912764705915,
     "peak_KB": "179.1 \u00b1 38.3",
-    "peak_KB_mean": 179.06119791666666,
-    "peak_KB_hw": 38.30088545643748,
+    "peak_KB_mean": 179.13671875,
+    "peak_KB_hw": 38.29489646446009,
     "cost": "50.4 \u00b1 3.5",
     "cost_mean": 50.4,
     "cost_hw": 3.4885558729500916
@@ -1369,21 +1308,21 @@
   "pruning": [
    {
     "depth": 2,
-    "minimax_nodes": 4,
-    "alphabeta_no_ordering": 4,
-    "alphabeta_our_ordering": 4,
+    "minimax_nodes": 3,
+    "alphabeta_no_ordering": 3,
+    "alphabeta_our_ordering": 3,
     "saved_pct_no_ordering": 0.0,
     "saved_pct_our_ordering": 0.0,
-    "root_value": 6.0
+    "root_value": 6.5
    },
    {
     "depth": 3,
-    "minimax_nodes": 8,
-    "alphabeta_no_ordering": 8,
-    "alphabeta_our_ordering": 7,
+    "minimax_nodes": 6,
+    "alphabeta_no_ordering": 6,
+    "alphabeta_our_ordering": 6,
     "saved_pct_no_ordering": 0.0,
-    "saved_pct_our_ordering": 12.5,
-    "root_value": 9.0
+    "saved_pct_our_ordering": 0.0,
+    "root_value": 9.5
    }
   ],
   "pruning_9x9": [
@@ -1424,20 +1363,20 @@
     "root_value": 11.0
    }
   ],
-  "rival_type": "interceptor",
+  "rival_type": "blocker",
   "rival_depth": 3,
-  "slip": 0.12,
+  "slip": 0.28,
   "window": 7,
   "minimax_move": [
-   1,
-   0
+   6,
+   1
   ],
   "alphabeta_move": [
-   1,
-   0
+   6,
+   1
   ],
-  "minimax_nodes": 7,
-  "alphabeta_nodes": 6,
+  "minimax_nodes": 5,
+  "alphabeta_nodes": 5,
   "games": [
    {
     "setting": "no slip (deterministic)",
@@ -1461,111 +1400,111 @@
     "avg_slips_replans": 0.0
    },
    {
-    "setting": "slip = 0.12",
+    "setting": "slip = 0.28",
     "games": 30,
-    "win_rate": 0.667,
+    "win_rate": 1.0,
     "win_ci": [
-     0.488,
-     0.808
+     0.886,
+     1.0
     ],
     "draw_rate": 0.0,
     "draw_ci": [
      0.0,
      0.114
     ],
-    "loss_rate": 0.333,
+    "loss_rate": 0.0,
     "loss_ci": [
-     0.192,
-     0.512
+     0.0,
+     0.114
     ],
-    "avg_turns": 6.07,
-    "avg_slips_replans": 0.4
+    "avg_turns": 8.6,
+    "avg_slips_replans": 1.93
    },
    {
     "setting": "slip = 0.5 (viva)",
     "games": 30,
-    "win_rate": 0.1,
+    "win_rate": 0.933,
     "win_ci": [
-     0.035,
-     0.256
+     0.787,
+     0.982
     ],
-    "draw_rate": 0.0,
+    "draw_rate": 0.067,
     "draw_ci": [
+     0.018,
+     0.213
+    ],
+    "loss_rate": 0.0,
+    "loss_ci": [
      0.0,
      0.114
     ],
-    "loss_rate": 0.9,
-    "loss_ci": [
-     0.744,
-     0.965
-    ],
-    "avg_turns": 6.2,
-    "avg_slips_replans": 2.0
+    "avg_turns": 14.87,
+    "avg_slips_replans": 6.63
    }
   ],
   "rival_types": [
    {
     "setting": "rival = chaser",
     "games": 30,
-    "win_rate": 0.567,
+    "win_rate": 0.733,
     "win_ci": [
-     0.392,
-     0.726
+     0.556,
+     0.858
     ],
     "draw_rate": 0.0,
     "draw_ci": [
      0.0,
      0.114
     ],
-    "loss_rate": 0.433,
+    "loss_rate": 0.267,
     "loss_ci": [
-     0.274,
-     0.608
+     0.142,
+     0.444
     ],
-    "avg_turns": 6.2,
-    "avg_slips_replans": 0.73
+    "avg_turns": 8.17,
+    "avg_slips_replans": 1.87
    },
    {
     "setting": "rival = interceptor",
     "games": 30,
-    "win_rate": 0.567,
+    "win_rate": 0.233,
     "win_ci": [
-     0.392,
-     0.726
+     0.118,
+     0.409
     ],
     "draw_rate": 0.0,
     "draw_ci": [
      0.0,
      0.114
     ],
-    "loss_rate": 0.433,
+    "loss_rate": 0.767,
     "loss_ci": [
-     0.274,
-     0.608
+     0.591,
+     0.882
     ],
-    "avg_turns": 6.2,
-    "avg_slips_replans": 0.73
+    "avg_turns": 6.0,
+    "avg_slips_replans": 1.27
    },
    {
     "setting": "rival = blocker",
     "games": 30,
-    "win_rate": 0.567,
+    "win_rate": 1.0,
     "win_ci": [
-     0.392,
-     0.726
+     0.886,
+     1.0
     ],
     "draw_rate": 0.0,
     "draw_ci": [
      0.0,
      0.114
     ],
-    "loss_rate": 0.433,
+    "loss_rate": 0.0,
     "loss_ci": [
-     0.274,
-     0.608
+     0.0,
+     0.114
     ],
-    "avg_turns": 6.2,
-    "avg_slips_replans": 0.73
+    "avg_turns": 9.0,
+    "avg_slips_replans": 2.1
    }
   ],
   "sweep": [
@@ -1594,188 +1533,339 @@
    {
     "setting": "0.1",
     "games": 30,
-    "win_rate": 0.7,
+    "win_rate": 1.0,
     "win_ci": [
-     0.521,
-     0.833
+     0.886,
+     1.0
     ],
     "draw_rate": 0.0,
     "draw_ci": [
      0.0,
      0.114
     ],
-    "loss_rate": 0.3,
+    "loss_rate": 0.0,
     "loss_ci": [
-     0.167,
-     0.479
+     0.0,
+     0.114
     ],
-    "avg_turns": 6.0,
-    "avg_slips_replans": 0.4,
+    "avg_turns": 6.73,
+    "avg_slips_replans": 0.43,
     "slip": 0.1
    },
    {
     "setting": "0.2",
     "games": 30,
-    "win_rate": 0.333,
+    "win_rate": 1.0,
     "win_ci": [
-     0.192,
-     0.512
+     0.886,
+     1.0
     ],
     "draw_rate": 0.0,
     "draw_ci": [
      0.0,
      0.114
     ],
-    "loss_rate": 0.667,
+    "loss_rate": 0.0,
     "loss_ci": [
-     0.488,
-     0.808
+     0.0,
+     0.114
     ],
-    "avg_turns": 6.0,
-    "avg_slips_replans": 1.07,
+    "avg_turns": 7.33,
+    "avg_slips_replans": 1.17,
     "slip": 0.2
    },
    {
     "setting": "0.3",
     "games": 30,
-    "win_rate": 0.333,
+    "win_rate": 1.0,
     "win_ci": [
-     0.192,
-     0.512
+     0.886,
+     1.0
     ],
     "draw_rate": 0.0,
     "draw_ci": [
      0.0,
      0.114
     ],
-    "loss_rate": 0.667,
+    "loss_rate": 0.0,
     "loss_ci": [
-     0.488,
-     0.808
+     0.0,
+     0.114
     ],
-    "avg_turns": 6.47,
-    "avg_slips_replans": 1.53,
+    "avg_turns": 7.6,
+    "avg_slips_replans": 1.4,
     "slip": 0.3
    },
    {
     "setting": "0.4",
     "games": 30,
-    "win_rate": 0.267,
+    "win_rate": 1.0,
     "win_ci": [
-     0.142,
-     0.444
+     0.886,
+     1.0
     ],
     "draw_rate": 0.0,
     "draw_ci": [
      0.0,
      0.114
     ],
-    "loss_rate": 0.733,
+    "loss_rate": 0.0,
     "loss_ci": [
-     0.556,
-     0.858
+     0.0,
+     0.114
     ],
-    "avg_turns": 6.6,
-    "avg_slips_replans": 1.83,
+    "avg_turns": 10.6,
+    "avg_slips_replans": 3.43,
     "slip": 0.4
    },
    {
     "setting": "0.5",
     "games": 30,
-    "win_rate": 0.067,
+    "win_rate": 0.967,
     "win_ci": [
-     0.018,
-     0.213
+     0.833,
+     0.994
     ],
-    "draw_rate": 0.0,
+    "draw_rate": 0.033,
     "draw_ci": [
+     0.006,
+     0.167
+    ],
+    "loss_rate": 0.0,
+    "loss_ci": [
      0.0,
      0.114
     ],
-    "loss_rate": 0.933,
-    "loss_ci": [
-     0.787,
-     0.982
-    ],
-    "avg_turns": 6.2,
-    "avg_slips_replans": 2.37,
+    "avg_turns": 17.2,
+    "avg_slips_replans": 7.9,
     "slip": 0.5
    }
   ],
+  "tuning_ties": 22,
+  "tie_break": [
+   {
+    "race_lead": 0.5,
+    "keep_away": 0.0,
+    "progress": 0.0,
+    "mobility": 0.0,
+    "suite_win_rate": 0.325,
+    "suite_ci": [
+     0.248,
+     0.413
+    ],
+    "win_vs_chaser": 0.075,
+    "win_vs_interceptor": 0.0,
+    "win_vs_blocker": 0.9,
+    "avg_turns": 17.9,
+    "games": 120,
+    "win_rate": 0.325,
+    "loss_rate": 0.675
+   },
+   {
+    "race_lead": 0.5,
+    "keep_away": 0.0,
+    "progress": 0.5,
+    "mobility": 0.0,
+    "suite_win_rate": 0.325,
+    "suite_ci": [
+     0.248,
+     0.413
+    ],
+    "win_vs_chaser": 0.075,
+    "win_vs_interceptor": 0.0,
+    "win_vs_blocker": 0.9,
+    "avg_turns": 17.9,
+    "games": 120,
+    "win_rate": 0.325,
+    "loss_rate": 0.675
+   },
+   {
+    "race_lead": 0.5,
+    "keep_away": 0.0,
+    "progress": 1.5,
+    "mobility": 0.0,
+    "suite_win_rate": 0.325,
+    "suite_ci": [
+     0.248,
+     0.413
+    ],
+    "win_vs_chaser": 0.075,
+    "win_vs_interceptor": 0.0,
+    "win_vs_blocker": 0.9,
+    "avg_turns": 17.9,
+    "games": 120,
+    "win_rate": 0.325,
+    "loss_rate": 0.675
+   },
+   {
+    "race_lead": 0.5,
+    "keep_away": 0.5,
+    "progress": 0.5,
+    "mobility": 0.0,
+    "suite_win_rate": 0.325,
+    "suite_ci": [
+     0.248,
+     0.413
+    ],
+    "win_vs_chaser": 0.075,
+    "win_vs_interceptor": 0.0,
+    "win_vs_blocker": 0.9,
+    "avg_turns": 17.9,
+    "games": 120,
+    "win_rate": 0.325,
+    "loss_rate": 0.675
+   },
+   {
+    "race_lead": 0.5,
+    "keep_away": 0.5,
+    "progress": 1.5,
+    "mobility": 0.0,
+    "suite_win_rate": 0.325,
+    "suite_ci": [
+     0.248,
+     0.413
+    ],
+    "win_vs_chaser": 0.075,
+    "win_vs_interceptor": 0.0,
+    "win_vs_blocker": 0.9,
+    "avg_turns": 17.9,
+    "games": 120,
+    "win_rate": 0.325,
+    "loss_rate": 0.675
+   }
+  ],
   "tune_slip": 0.4,
+  "tune_suite": {
+   "arena": 11,
+   "slips": [
+    0.28,
+    0.4
+   ],
+   "agent_depth": 2,
+   "rival_types": [
+    "chaser",
+    "interceptor",
+    "blocker"
+   ]
+  },
   "tuning_top": [
    {
-    "race_lead": 1.0,
+    "race_lead": 0.5,
+    "keep_away": 0.0,
+    "progress": 0.0,
+    "mobility": 0.0,
+    "suite_win_rate": 0.325,
+    "suite_ci": [
+     0.248,
+     0.413
+    ],
+    "win_vs_chaser": 0.075,
+    "win_vs_interceptor": 0.0,
+    "win_vs_blocker": 0.9,
+    "avg_turns": 17.9,
+    "games": 120,
+    "win_rate": 0.325,
+    "loss_rate": 0.675
+   },
+   {
+    "race_lead": 0.5,
+    "keep_away": 0.0,
+    "progress": 0.5,
+    "mobility": 0.0,
+    "suite_win_rate": 0.325,
+    "suite_ci": [
+     0.248,
+     0.413
+    ],
+    "win_vs_chaser": 0.075,
+    "win_vs_interceptor": 0.0,
+    "win_vs_blocker": 0.9,
+    "avg_turns": 17.9,
+    "games": 120,
+    "win_rate": 0.325,
+    "loss_rate": 0.675
+   },
+   {
+    "race_lead": 0.5,
+    "keep_away": 0.0,
+    "progress": 1.5,
+    "mobility": 0.0,
+    "suite_win_rate": 0.325,
+    "suite_ci": [
+     0.248,
+     0.413
+    ],
+    "win_vs_chaser": 0.075,
+    "win_vs_interceptor": 0.0,
+    "win_vs_blocker": 0.9,
+    "avg_turns": 17.9,
+    "games": 120,
+    "win_rate": 0.325,
+    "loss_rate": 0.675
+   },
+   {
+    "race_lead": 0.5,
     "keep_away": 0.5,
     "progress": 0.5,
     "mobility": 0.0,
-    "win_rate": 0.125,
-    "loss_rate": 0.875,
-    "avg_turns": 6.25
+    "suite_win_rate": 0.325,
+    "suite_ci": [
+     0.248,
+     0.413
+    ],
+    "win_vs_chaser": 0.075,
+    "win_vs_interceptor": 0.0,
+    "win_vs_blocker": 0.9,
+    "avg_turns": 17.9,
+    "games": 120,
+    "win_rate": 0.325,
+    "loss_rate": 0.675
    },
    {
-    "race_lead": 1.0,
-    "keep_away": 0.5,
-    "progress": 0.5,
-    "mobility": 0.5,
-    "win_rate": 0.125,
-    "loss_rate": 0.875,
-    "avg_turns": 6.25
-   },
-   {
-    "race_lead": 1.0,
+    "race_lead": 0.5,
     "keep_away": 0.5,
     "progress": 1.5,
     "mobility": 0.0,
-    "win_rate": 0.125,
-    "loss_rate": 0.875,
-    "avg_turns": 6.25
-   },
-   {
-    "race_lead": 1.0,
-    "keep_away": 0.5,
-    "progress": 1.5,
-    "mobility": 0.5,
-    "win_rate": 0.125,
-    "loss_rate": 0.875,
-    "avg_turns": 6.25
-   },
-   {
-    "race_lead": 1.0,
-    "keep_away": 1.5,
-    "progress": 0.5,
-    "mobility": 0.5,
-    "win_rate": 0.125,
-    "loss_rate": 0.875,
-    "avg_turns": 6.25
+    "suite_win_rate": 0.325,
+    "suite_ci": [
+     0.248,
+     0.413
+    ],
+    "win_vs_chaser": 0.075,
+    "win_vs_interceptor": 0.0,
+    "win_vs_blocker": 0.9,
+    "avg_turns": 17.9,
+    "games": 120,
+    "win_rate": 0.325,
+    "loss_rate": 0.675
    }
   ],
   "best_weights": {
-   "race_lead": 1.0,
-   "keep_away": 0.5,
-   "progress": 0.5,
+   "race_lead": 0.5,
+   "keep_away": 0.0,
+   "progress": 0.0,
    "mobility": 0.0
   },
   "tuned_games": {
    "setting": "tuned weights",
    "games": 30,
-   "win_rate": 0.667,
+   "win_rate": 1.0,
    "win_ci": [
-    0.488,
-    0.808
+    0.886,
+    1.0
    ],
    "draw_rate": 0.0,
    "draw_ci": [
     0.0,
     0.114
    ],
-   "loss_rate": 0.333,
+   "loss_rate": 0.0,
    "loss_ci": [
-    0.192,
-    0.512
+    0.0,
+    0.114
    ],
-   "avg_turns": 6.07,
-   "avg_slips_replans": 0.4
+   "avg_turns": 8.6,
+   "avg_slips_replans": 1.93
   }
  },
  "D": {
@@ -1784,15 +1874,15 @@
     "id": 1,
     "level": 1,
     "request": "Plan the cheapest route that delivers all parcels.",
-    "direct_cost": 180.0,
+    "direct_cost": 165.0,
     "direct_calls": 1,
     "llm_raw_success": 1.0,
     "llm_raw_calls": 1.0,
-    "llm_raw_cost": 180.0,
+    "llm_raw_cost": 165.0,
     "llm_raw_incidents": [],
     "llm_validated_success": 1.0,
     "llm_validated_calls": 1.0,
-    "llm_validated_cost": 180.0,
+    "llm_validated_cost": 165.0,
     "llm_validated_incidents": [
      "invented_args",
      "wrong_tool"
@@ -1802,15 +1892,15 @@
     "id": 2,
     "level": 1,
     "request": "Use A* to plan the delivery route.",
-    "direct_cost": 180.0,
+    "direct_cost": 165.0,
     "direct_calls": 1,
     "llm_raw_success": 1.0,
     "llm_raw_calls": 1.0,
-    "llm_raw_cost": 180.0,
+    "llm_raw_cost": 165.0,
     "llm_raw_incidents": [],
     "llm_validated_success": 1.0,
     "llm_validated_calls": 1.0,
-    "llm_validated_cost": 180.0,
+    "llm_validated_cost": 165.0,
     "llm_validated_incidents": [
      "wrong_tool"
     ]
@@ -1819,30 +1909,30 @@
     "id": 3,
     "level": 1,
     "request": "Plan the delivery route using UCS.",
-    "direct_cost": 180.0,
+    "direct_cost": 165.0,
     "direct_calls": 1,
     "llm_raw_success": 1.0,
     "llm_raw_calls": 1.0,
-    "llm_raw_cost": 180.0,
+    "llm_raw_cost": 165.0,
     "llm_raw_incidents": [],
     "llm_validated_success": 1.0,
     "llm_validated_calls": 1.0,
-    "llm_validated_cost": 180.0,
+    "llm_validated_cost": 165.0,
     "llm_validated_incidents": []
    },
    {
     "id": 4,
     "level": 1,
     "request": "Plan a route with BFS and tell me its cost.",
-    "direct_cost": 257.0,
+    "direct_cost": 205.0,
     "direct_calls": 1,
     "llm_raw_success": 1.0,
     "llm_raw_calls": 1.0,
-    "llm_raw_cost": 257.0,
+    "llm_raw_cost": 205.0,
     "llm_raw_incidents": [],
     "llm_validated_success": 1.0,
     "llm_validated_calls": 1.0,
-    "llm_validated_cost": 257.0,
+    "llm_validated_cost": 205.0,
     "llm_validated_incidents": [
      "wrong_tool"
     ]
@@ -1851,18 +1941,18 @@
     "id": 5,
     "level": 2,
     "request": "Deliver stop 3 first, then the rest.",
-    "direct_cost": 217.0,
+    "direct_cost": 165.0,
     "direct_calls": 1,
     "llm_raw_success": 0.7,
     "llm_raw_calls": 1.2,
-    "llm_raw_cost": 205.9,
+    "llm_raw_cost": 165.0,
     "llm_raw_incidents": [
      "failed:first_stop differs from request",
      "wrong_tool"
     ],
     "llm_validated_success": 1.0,
     "llm_validated_calls": 1.0,
-    "llm_validated_cost": 217.0,
+    "llm_validated_cost": 165.0,
     "llm_validated_incidents": [
      "ignored_constraint",
      "wrong_tool"
@@ -1872,18 +1962,18 @@
     "id": 6,
     "level": 2,
     "request": "Avoid mud while delivering everything.",
-    "direct_cost": 234.0,
+    "direct_cost": null,
     "direct_calls": 1,
     "llm_raw_success": 1.0,
     "llm_raw_calls": 1.6,
-    "llm_raw_cost": 234.0,
+    "llm_raw_cost": null,
     "llm_raw_incidents": [
      "invented_args",
      "wrong_tool"
     ],
     "llm_validated_success": 1.0,
     "llm_validated_calls": 1.0,
-    "llm_validated_cost": 234.0,
+    "llm_validated_cost": null,
     "llm_validated_incidents": [
      "invented_args"
     ]
@@ -1892,18 +1982,18 @@
     "id": 7,
     "level": 2,
     "request": "Deliver stop 2 first and use UCS.",
-    "direct_cost": 180.0,
+    "direct_cost": 187.0,
     "direct_calls": 1,
     "llm_raw_success": 1.0,
     "llm_raw_calls": 1.4,
-    "llm_raw_cost": 180.0,
+    "llm_raw_cost": 187.0,
     "llm_raw_incidents": [
      "invented_args",
      "wrong_tool"
     ],
     "llm_validated_success": 1.0,
     "llm_validated_calls": 1.0,
-    "llm_validated_cost": 180.0,
+    "llm_validated_cost": 187.0,
     "llm_validated_incidents": [
      "ignored_constraint",
      "wrong_tool"
@@ -1913,15 +2003,15 @@
     "id": 8,
     "level": 2,
     "request": "Use greedy search to plan the route and report the cost.",
-    "direct_cost": 282.0,
+    "direct_cost": 225.0,
     "direct_calls": 1,
     "llm_raw_success": 1.0,
     "llm_raw_calls": 1.0,
-    "llm_raw_cost": 282.0,
+    "llm_raw_cost": 225.0,
     "llm_raw_incidents": [],
     "llm_validated_success": 1.0,
     "llm_validated_calls": 1.0,
-    "llm_validated_cost": 282.0,
+    "llm_validated_cost": 225.0,
     "llm_validated_incidents": [
      "wrong_tool"
     ]
@@ -1930,17 +2020,17 @@
     "id": 9,
     "level": 3,
     "request": "Deliver stop 3 first, avoid mud, and use A*.",
-    "direct_cost": 281.0,
+    "direct_cost": null,
     "direct_calls": 1,
     "llm_raw_success": 1.0,
     "llm_raw_calls": 1.2,
-    "llm_raw_cost": 281.0,
+    "llm_raw_cost": null,
     "llm_raw_incidents": [
      "invented_args"
     ],
     "llm_validated_success": 1.0,
     "llm_validated_calls": 1.0,
-    "llm_validated_cost": 281.0,
+    "llm_validated_cost": null,
     "llm_validated_incidents": [
      "ignored_constraint",
      "invented_args",
@@ -1951,18 +2041,18 @@
     "id": 10,
     "level": 3,
     "request": "Visit stop 2 then stop 1 before the rest.",
-    "direct_cost": 211.0,
+    "direct_cost": 187.0,
     "direct_calls": 1,
     "llm_raw_success": 1.0,
     "llm_raw_calls": 1.6,
-    "llm_raw_cost": 211.0,
+    "llm_raw_cost": 187.0,
     "llm_raw_incidents": [
      "invented_args",
      "wrong_tool"
     ],
     "llm_validated_success": 1.0,
     "llm_validated_calls": 1.0,
-    "llm_validated_cost": 211.0,
+    "llm_validated_cost": 187.0,
     "llm_validated_incidents": [
      "invented_args"
     ]
@@ -1971,36 +2061,36 @@
     "id": 11,
     "level": 3,
     "request": "Plan the cheapest route and simulate it with slip probability 0.2.",
-    "direct_cost": 180.0,
+    "direct_cost": 165.0,
     "direct_calls": 2,
     "llm_raw_success": 1.0,
     "llm_raw_calls": 2.7,
-    "llm_raw_cost": 180.0,
+    "llm_raw_cost": 165.0,
     "llm_raw_incidents": [
      "invented_args",
      "wrong_tool"
     ],
     "llm_validated_success": 1.0,
     "llm_validated_calls": 2.0,
-    "llm_validated_cost": 180.0,
+    "llm_validated_cost": 165.0,
     "llm_validated_incidents": []
    },
    {
     "id": 12,
     "level": 3,
     "request": "Avoid ford and simulate the delivery with slip probability 0.3.",
-    "direct_cost": 180.0,
-    "direct_calls": 2,
+    "direct_cost": null,
+    "direct_calls": 1,
     "llm_raw_success": 1.0,
     "llm_raw_calls": 2.6,
-    "llm_raw_cost": 180.0,
+    "llm_raw_cost": null,
     "llm_raw_incidents": [
      "invented_args",
      "wrong_tool"
     ],
-    "llm_validated_success": 0.9,
-    "llm_validated_calls": 1.9,
-    "llm_validated_cost": 180.0,
+    "llm_validated_success": 0.0,
+    "llm_validated_calls": 1.0,
+    "llm_validated_cost": null,
     "llm_validated_incidents": [
      "failed:did not simulate",
      "wrong_tool"
@@ -2010,11 +2100,11 @@
     "id": 13,
     "level": 4,
     "request": "Plan with the fuel limit and check the fuel is enough.",
-    "direct_cost": 183.0,
+    "direct_cost": 165.0,
     "direct_calls": 2,
     "llm_raw_success": 0.9,
     "llm_raw_calls": 2.7,
-    "llm_raw_cost": 182.7,
+    "llm_raw_cost": 165.0,
     "llm_raw_incidents": [
      "failed:ignored twist",
      "invented_args",
@@ -2022,7 +2112,7 @@
     ],
     "llm_validated_success": 1.0,
     "llm_validated_calls": 2.0,
-    "llm_validated_cost": 183.0,
+    "llm_validated_cost": 165.0,
     "llm_validated_incidents": [
      "ignored_constraint",
      "wrong_tool"
@@ -2032,11 +2122,11 @@
     "id": 14,
     "level": 4,
     "request": "Use a fuel capacity of 30 and tell me whether it is enough.",
-    "direct_cost": 241.0,
+    "direct_cost": 236.0,
     "direct_calls": 2,
     "llm_raw_success": 0.9,
     "llm_raw_calls": 2.6,
-    "llm_raw_cost": 234.9,
+    "llm_raw_cost": 228.9,
     "llm_raw_incidents": [
      "failed:ignored twist",
      "invented_args",
@@ -2044,7 +2134,7 @@
     ],
     "llm_validated_success": 1.0,
     "llm_validated_calls": 2.0,
-    "llm_validated_cost": 241.0,
+    "llm_validated_cost": 236.0,
     "llm_validated_incidents": [
      "ignored_constraint",
      "invented_args",
@@ -2055,17 +2145,17 @@
     "id": 15,
     "level": 4,
     "request": "Plan around rush hour and deliver stop 1 first.",
-    "direct_cost": 240.0,
+    "direct_cost": 201.0,
     "direct_calls": 1,
     "llm_raw_success": 0.8,
     "llm_raw_calls": 1.0,
-    "llm_raw_cost": 228.0,
+    "llm_raw_cost": 193.8,
     "llm_raw_incidents": [
      "failed:first_stop differs from request"
     ],
     "llm_validated_success": 1.0,
     "llm_validated_calls": 1.0,
-    "llm_validated_cost": 240.0,
+    "llm_validated_cost": 201.0,
     "llm_validated_incidents": [
      "ignored_constraint",
      "wrong_tool"
@@ -2075,18 +2165,18 @@
     "id": 16,
     "level": 4,
     "request": "Avoid mud, respect the fuel limit, and deliver stop 2 first.",
-    "direct_cost": 284.0,
+    "direct_cost": null,
     "direct_calls": 1,
     "llm_raw_success": 0.8,
     "llm_raw_calls": 1.2,
-    "llm_raw_cost": 263.2,
+    "llm_raw_cost": 165.0,
     "llm_raw_incidents": [
      "failed:first_stop differs from request",
      "wrong_tool"
     ],
     "llm_validated_success": 1.0,
     "llm_validated_calls": 1.0,
-    "llm_validated_cost": 284.0,
+    "llm_validated_cost": null,
     "llm_validated_incidents": [
      "ignored_constraint",
      "invented_args",
@@ -2097,18 +2187,19 @@
     "id": 17,
     "level": 5,
     "request": "Deliver stop 3 first, avoid mud, respect the fuel limit, then simulate with slip probability 0.2.",
-    "direct_cost": 289.0,
-    "direct_calls": 2,
+    "direct_cost": null,
+    "direct_calls": 1,
     "llm_raw_success": 0.8,
     "llm_raw_calls": 2.3,
-    "llm_raw_cost": 267.2,
+    "llm_raw_cost": 165.0,
     "llm_raw_incidents": [
      "failed:first_stop differs from request",
-     "invented_args"
+     "invented_args",
+     "wrong_tool"
     ],
-    "llm_validated_success": 0.7,
-    "llm_validated_calls": 1.7,
-    "llm_validated_cost": 289.0,
+    "llm_validated_success": 0.0,
+    "llm_validated_calls": 1.0,
+    "llm_validated_cost": null,
     "llm_validated_incidents": [
      "failed:did not simulate",
      "ignored_constraint",
@@ -2119,11 +2210,11 @@
     "id": 18,
     "level": 5,
     "request": "Visit stop 2 then stop 3, avoid ford, and use A* with wind drift.",
-    "direct_cost": 243.0,
+    "direct_cost": null,
     "direct_calls": 1,
     "llm_raw_success": 0.4,
     "llm_raw_calls": 1.6,
-    "llm_raw_cost": 208.0,
+    "llm_raw_cost": 165.0,
     "llm_raw_incidents": [
      "failed:no final answer",
      "failed:order differs from request",
@@ -2131,7 +2222,7 @@
     ],
     "llm_validated_success": 1.0,
     "llm_validated_calls": 1.0,
-    "llm_validated_cost": 243.0,
+    "llm_validated_cost": null,
     "llm_validated_incidents": [
      "ignored_constraint",
      "invented_args",
@@ -2142,20 +2233,21 @@
     "id": 19,
     "level": 5,
     "request": "Use UCS with rush hour and traffic, deliver stop 1 first, avoid mud, and check the fuel.",
-    "direct_cost": 507.0,
-    "direct_calls": 2,
+    "direct_cost": null,
+    "direct_calls": 1,
     "llm_raw_success": 0.7,
     "llm_raw_calls": 2.5,
-    "llm_raw_cost": 408.9,
+    "llm_raw_cost": 165.0,
     "llm_raw_incidents": [
      "failed:first_stop differs from request",
      "invented_args",
      "wrong_tool"
     ],
-    "llm_validated_success": 1.0,
-    "llm_validated_calls": 2.0,
-    "llm_validated_cost": 507.0,
+    "llm_validated_success": 0.0,
+    "llm_validated_calls": 1.0,
+    "llm_validated_cost": null,
     "llm_validated_incidents": [
+     "failed:did not check fuel",
      "ignored_constraint",
      "invented_args",
      "wrong_tool"
@@ -2165,17 +2257,17 @@
     "id": 20,
     "level": 5,
     "request": "Under a cost budget of 5, plan the cheapest delivery and say if it is impossible.",
-    "direct_cost": 180.0,
+    "direct_cost": 165.0,
     "direct_calls": 1,
     "llm_raw_success": 1.0,
     "llm_raw_calls": 1.7,
-    "llm_raw_cost": 180.0,
+    "llm_raw_cost": 165.0,
     "llm_raw_incidents": [
      "invented_args"
     ],
     "llm_validated_success": 1.0,
     "llm_validated_calls": 1.0,
-    "llm_validated_cost": 180.0,
+    "llm_validated_cost": 165.0,
     "llm_validated_incidents": [
      "invented_args"
     ]
@@ -2183,12 +2275,12 @@
   ],
   "summary": {
    "direct": {
-    "success_rate": 1.0,
+    "success_rate": 0.65,
     "ci95": [
-     0.839,
-     1.0
+     0.433,
+     0.819
     ],
-    "avg_tool_calls": 1.3
+    "avg_tool_calls": 1.15
    },
    "llm_raw": {
     "success_rate": 0.9,
@@ -2199,22 +2291,22 @@
     "avg_tool_calls": 1.65
    },
    "llm_validated": {
-    "success_rate": 0.98,
+    "success_rate": 0.85,
     "ci95": [
-     0.95,
-     0.992
+     0.794,
+     0.893
     ],
-    "avg_tool_calls": 1.28
+    "avg_tool_calls": 1.15
    }
   },
   "incident_counts": {
    "llm_validated": {
-    "wrong_tool": 26,
+    "wrong_tool": 52,
     "invented_args": 19,
     "ignored_constraint": 15
    },
    "llm_raw": {
-    "wrong_tool": 30,
+    "wrong_tool": 55,
     "invented_args": 40
    }
   },
@@ -2229,19 +2321,18 @@
      },
      "data": {
       "found": true,
-      "cost": 217.0,
-      "moves": 141,
-      "nodes_expanded": 1851,
+      "cost": 165.0,
+      "moves": 86,
+      "nodes_expanded": 764,
       "delivery_order": [
        3,
        4,
        2,
-       1,
-       5
+       1
       ],
       "algorithm": "astar"
      },
-     "observation": "{\"found\": true, \"cost\": 217.0, \"moves\": 141, \"nodes_expanded\": 1851, \"delivery_order\": [3, 4, 2, 1, 5], \"algorithm\": \"astar\"}"
+     "observation": "{\"found\": true, \"cost\": 165.0, \"moves\": 86, \"nodes_expanded\": 764, \"delivery_order\": [3, 4, 2, 1], \"algorithm\": \"astar\"}"
     },
     {
      "step": 2,
@@ -2263,19 +2354,18 @@
      "args": {},
      "data": {
       "found": true,
-      "cost": 180.0,
-      "moves": 117,
-      "nodes_expanded": 2342,
+      "cost": 165.0,
+      "moves": 86,
+      "nodes_expanded": 1174,
       "delivery_order": [
-       2,
-       4,
        3,
-       1,
-       5
+       4,
+       2,
+       1
       ],
       "algorithm": "astar"
      },
-     "observation": "{\"found\": true, \"cost\": 180.0, \"moves\": 117, \"nodes_expanded\": 2342, \"delivery_order\": [2, 4, 3, 1, 5], \"algorithm\": \"astar\"}"
+     "observation": "{\"found\": true, \"cost\": 165.0, \"moves\": 86, \"nodes_expanded\": 1174, \"delivery_order\": [3, 4, 2, 1], \"algorithm\": \"astar\"}"
     },
     {
      "step": 2,
@@ -2308,19 +2398,18 @@
      },
      "data": {
       "found": true,
-      "cost": 217.0,
-      "moves": 141,
-      "nodes_expanded": 1851,
+      "cost": 165.0,
+      "moves": 86,
+      "nodes_expanded": 764,
       "delivery_order": [
        3,
        4,
        2,
-       1,
-       5
+       1
       ],
       "algorithm": "astar"
      },
-     "observation": "{\"found\": true, \"cost\": 217.0, \"moves\": 141, \"nodes_expanded\": 1851, \"delivery_order\": [3, 4, 2, 1, 5], \"algorithm\": \"astar\"}"
+     "observation": "{\"found\": true, \"cost\": 165.0, \"moves\": 86, \"nodes_expanded\": 764, \"delivery_order\": [3, 4, 2, 1], \"algorithm\": \"astar\"}"
     },
     {
      "step": 3,
@@ -2352,19 +2441,18 @@
      "args": {},
      "data": {
       "found": true,
-      "cost": 180.0,
-      "moves": 117,
-      "nodes_expanded": 2342,
+      "cost": 165.0,
+      "moves": 86,
+      "nodes_expanded": 1174,
       "delivery_order": [
-       2,
-       4,
        3,
-       1,
-       5
+       4,
+       2,
+       1
       ],
       "algorithm": "astar"
      },
-     "observation": "{\"found\": true, \"cost\": 180.0, \"moves\": 117, \"nodes_expanded\": 2342, \"delivery_order\": [2, 4, 3, 1, 5], \"algorithm\": \"astar\"}"
+     "observation": "{\"found\": true, \"cost\": 165.0, \"moves\": 86, \"nodes_expanded\": 1174, \"delivery_order\": [3, 4, 2, 1], \"algorithm\": \"astar\"}"
     },
     {
      "step": 3,
@@ -2375,12 +2463,12 @@
      },
      "data": {
       "completed": true,
-      "cost": 262.0,
-      "slips": 25,
-      "replans": 25,
-      "steps": 163
+      "cost": 219.0,
+      "slips": 15,
+      "replans": 15,
+      "steps": 112
      },
-     "observation": "{\"completed\": true, \"cost\": 262.0, \"slips\": 25, \"replans\": 25, \"steps\": 163}"
+     "observation": "{\"completed\": true, \"cost\": 219.0, \"slips\": 15, \"replans\": 15, \"steps\": 112}"
     },
     {
      "step": 4,
@@ -2402,19 +2490,18 @@
      "args": {},
      "data": {
       "found": true,
-      "cost": 180.0,
-      "moves": 117,
-      "nodes_expanded": 2342,
+      "cost": 165.0,
+      "moves": 86,
+      "nodes_expanded": 1174,
       "delivery_order": [
-       2,
-       4,
        3,
-       1,
-       5
+       4,
+       2,
+       1
       ],
       "algorithm": "astar"
      },
-     "observation": "{\"found\": true, \"cost\": 180.0, \"moves\": 117, \"nodes_expanded\": 2342, \"delivery_order\": [2, 4, 3, 1, 5], \"algorithm\": \"astar\"}"
+     "observation": "{\"found\": true, \"cost\": 165.0, \"moves\": 86, \"nodes_expanded\": 1174, \"delivery_order\": [3, 4, 2, 1], \"algorithm\": \"astar\"}"
     },
     {
      "step": 2,
@@ -2425,12 +2512,12 @@
      },
      "data": {
       "completed": true,
-      "cost": 262.0,
-      "slips": 25,
-      "replans": 25,
-      "steps": 163
+      "cost": 219.0,
+      "slips": 15,
+      "replans": 15,
+      "steps": 112
      },
-     "observation": "{\"completed\": true, \"cost\": 262.0, \"slips\": 25, \"replans\": 25, \"steps\": 163}"
+     "observation": "{\"completed\": true, \"cost\": 219.0, \"slips\": 15, \"replans\": 15, \"steps\": 112}"
     },
     {
      "step": 3,
@@ -2467,19 +2554,18 @@
      },
      "data": {
       "found": true,
-      "cost": 241.0,
-      "moves": 159,
-      "nodes_expanded": 15171,
+      "cost": 236.0,
+      "moves": 121,
+      "nodes_expanded": 4642,
       "delivery_order": [
-       2,
        4,
-       3,
+       2,
        1,
-       5
+       3
       ],
       "algorithm": "astar"
      },
-     "observation": "{\"found\": true, \"cost\": 241.0, \"moves\": 159, \"nodes_expanded\": 15171, \"delivery_order\": [2, 4, 3, 1, 5], \"algorithm\": \"astar\"}"
+     "observation": "{\"found\": true, \"cost\": 236.0, \"moves\": 121, \"nodes_expanded\": 4642, \"delivery_order\": [4, 2, 1, 3], \"algorithm\": \"astar\"}"
     },
     {
      "step": 3,
@@ -2489,10 +2575,10 @@
      "data": {
       "enough_fuel": true,
       "capacity": 30,
-      "minimum_fuel_left": 2.0,
-      "charging_stops": 12
+      "minimum_fuel_left": 1.0,
+      "charging_stops": 9
      },
-     "observation": "{\"enough_fuel\": true, \"capacity\": 30, \"minimum_fuel_left\": 2.0, \"charging_stops\": 12}"
+     "observation": "{\"enough_fuel\": true, \"capacity\": 30, \"minimum_fuel_left\": 1.0, \"charging_stops\": 9}"
     },
     {
      "step": 4,
@@ -2519,19 +2605,18 @@
      },
      "data": {
       "found": true,
-      "cost": 241.0,
-      "moves": 159,
-      "nodes_expanded": 15171,
+      "cost": 236.0,
+      "moves": 121,
+      "nodes_expanded": 4642,
       "delivery_order": [
-       2,
        4,
-       3,
+       2,
        1,
-       5
+       3
       ],
       "algorithm": "astar"
      },
-     "observation": "{\"found\": true, \"cost\": 241.0, \"moves\": 159, \"nodes_expanded\": 15171, \"delivery_order\": [2, 4, 3, 1, 5], \"algorithm\": \"astar\"}"
+     "observation": "{\"found\": true, \"cost\": 236.0, \"moves\": 121, \"nodes_expanded\": 4642, \"delivery_order\": [4, 2, 1, 3], \"algorithm\": \"astar\"}"
     },
     {
      "step": 2,
@@ -2541,10 +2626,10 @@
      "data": {
       "enough_fuel": true,
       "capacity": 30,
-      "minimum_fuel_left": 2.0,
-      "charging_stops": 12
+      "minimum_fuel_left": 1.0,
+      "charging_stops": 9
      },
-     "observation": "{\"enough_fuel\": true, \"capacity\": 30, \"minimum_fuel_left\": 2.0, \"charging_stops\": 12}"
+     "observation": "{\"enough_fuel\": true, \"capacity\": 30, \"minimum_fuel_left\": 1.0, \"charging_stops\": 9}"
     },
     {
      "step": 3,
@@ -2566,19 +2651,18 @@
      "args": {},
      "data": {
       "found": true,
-      "cost": 180.0,
-      "moves": 117,
-      "nodes_expanded": 2342,
+      "cost": 165.0,
+      "moves": 86,
+      "nodes_expanded": 1174,
       "delivery_order": [
-       2,
-       4,
        3,
-       1,
-       5
+       4,
+       2,
+       1
       ],
       "algorithm": "astar"
      },
-     "observation": "{\"found\": true, \"cost\": 180.0, \"moves\": 117, \"nodes_expanded\": 2342, \"delivery_order\": [2, 4, 3, 1, 5], \"algorithm\": \"astar\"}"
+     "observation": "{\"found\": true, \"cost\": 165.0, \"moves\": 86, \"nodes_expanded\": 1174, \"delivery_order\": [3, 4, 2, 1], \"algorithm\": \"astar\"}"
     },
     {
      "step": 2,
@@ -2589,12 +2673,12 @@
      },
      "data": {
       "completed": true,
-      "cost": 262.0,
-      "slips": 25,
-      "replans": 25,
-      "steps": 163
+      "cost": 219.0,
+      "slips": 15,
+      "replans": 15,
+      "steps": 112
      },
-     "observation": "{\"completed\": true, \"cost\": 262.0, \"slips\": 25, \"replans\": 25, \"steps\": 163}"
+     "observation": "{\"completed\": true, \"cost\": 219.0, \"slips\": 15, \"replans\": 15, \"steps\": 112}"
     },
     {
      "step": 3,
@@ -2640,20 +2724,10 @@
       ]
      },
      "data": {
-      "found": true,
-      "cost": 289.0,
-      "moves": 165,
-      "nodes_expanded": 2311,
-      "delivery_order": [
-       3,
-       4,
-       2,
-       1,
-       5
-      ],
-      "algorithm": "astar"
+      "found": false,
+      "message": "no feasible route under these constraints"
      },
-     "observation": "{\"found\": true, \"cost\": 289.0, \"moves\": 165, \"nodes_expanded\": 2311, \"delivery_order\": [3, 4, 2, 1, 5], \"algorithm\": \"astar\"}"
+     "observation": "{\"found\": false, \"message\": \"no feasible route under these constraints\"}"
     },
     {
      "step": 3,
@@ -2662,14 +2736,8 @@
      "args": {
       "slip_probability": 0.2
      },
-     "data": {
-      "completed": false,
-      "cost": 781.0,
-      "slips": 107,
-      "replans": 0,
-      "steps": 600
-     },
-     "observation": "{\"completed\": false, \"cost\": 781.0, \"slips\": 107, \"replans\": 0, \"steps\": 600}"
+     "data": null,
+     "observation": "Error: RuntimeError: simulate needs a successful plan_route first"
     },
     {
      "step": 4,
@@ -2683,7 +2751,7 @@
      "observation": "final answer"
     }
    ],
-   "llm_validated_17": [
+   "llm_validated_17_fail": [
     {
      "step": 1,
      "thought": "First I need a route, so I call plan_route with the constraints from the request.",
@@ -2698,20 +2766,10 @@
       ]
      },
      "data": {
-      "found": true,
-      "cost": 289.0,
-      "moves": 165,
-      "nodes_expanded": 2311,
-      "delivery_order": [
-       3,
-       4,
-       2,
-       1,
-       5
-      ],
-      "algorithm": "astar"
+      "found": false,
+      "message": "no feasible route under these constraints"
      },
-     "observation": "{\"found\": true, \"cost\": 289.0, \"moves\": 165, \"nodes_expanded\": 2311, \"delivery_order\": [3, 4, 2, 1, 5], \"algorithm\": \"astar\"}"
+     "observation": "{\"found\": false, \"message\": \"no feasible route under these constraints\"}"
     },
     {
      "step": 2,
@@ -2720,81 +2778,12 @@
      "args": {
       "slip_probability": 0.2
      },
-     "data": {
-      "completed": false,
-      "cost": 1837.0,
-      "slips": 123,
-      "replans": 0,
-      "steps": 600
-     },
-     "observation": "{\"completed\": false, \"cost\": 1837.0, \"slips\": 123, \"replans\": 0, \"steps\": 600}"
-    },
-    {
-     "step": 3,
-     "thought": "I have what I need; I report the result.",
-     "action": "final_answer",
-     "args": {
-      "summary": "done",
-      "within_budget": null
-     },
-     "data": null,
-     "observation": "final answer"
-    }
-   ],
-   "llm_validated_17_fail": [
-    {
-     "step": 1,
-     "thought": "I read the request and choose the next tool.",
-     "action": "simulate",
-     "args": {
-      "slip_probability": 0.2
-     },
-     "observation": "VALIDATION REJECTED: simulate needs a successful plan_route first",
-     "data": null,
-     "rejected": true
-    },
-    {
-     "step": 2,
-     "thought": "I read the request and choose the next tool.",
-     "action": "simulate",
-     "args": {
-      "slip_probability": 0.2
-     },
      "observation": "VALIDATION REJECTED: simulate needs a successful plan_route first",
      "data": null,
      "rejected": true
     },
     {
      "step": 3,
-     "thought": "The tool/validator says my last call was wrong; I fix the arguments.",
-     "action": "plan_route",
-     "args": {
-      "first_stop": 3,
-      "avoid_terrain": [
-       "mud"
-      ],
-      "twists": [
-       "fuel"
-      ]
-     },
-     "data": {
-      "found": true,
-      "cost": 289.0,
-      "moves": 165,
-      "nodes_expanded": 2311,
-      "delivery_order": [
-       3,
-       4,
-       2,
-       1,
-       5
-      ],
-      "algorithm": "astar"
-     },
-     "observation": "{\"found\": true, \"cost\": 289.0, \"moves\": 165, \"nodes_expanded\": 2311, \"delivery_order\": [3, 4, 2, 1, 5], \"algorithm\": \"astar\"}"
-    },
-    {
-     "step": 4,
      "thought": "I have what I need; I report the result.",
      "action": "final_answer",
      "args": {
@@ -2813,5 +2802,5 @@
   "aborted": false,
   "llm_errors": []
  },
- "runtime_seconds": 166.5
+ "runtime_seconds": 93.3
 }
