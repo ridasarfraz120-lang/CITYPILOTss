@@ -333,7 +333,7 @@
    "loss_rate": 0.3333333333333333,
    "avg_turns": 6.0
   },
-  "seconds": 0.23,
+  "seconds": 0.21,
   "features": [
    "race_lead (rival distance to parcel minus ours)",
    "keep_away (distance to the rival)",
