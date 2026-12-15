@@ -220,7 +220,6 @@ def sampling_vs_exact(model, sizes=(1000, 100000), repeats=30, seed=11):
             rows.append({"query": label, "n": n, "exact": ex, "estimate": est, "abs_error": None if est is None else abs(est - ex), "accepted": one["accepted"],
                          "mean_abs_error": float(np.mean(errs)) if errs else None})
     return rows
-<<<<<<< HEAD
 
 
 # ---------------------------------------------------------------- live run (streamed, one event per step) ----
@@ -277,5 +276,3 @@ def stream_risk(model, repeats=30, seed=11, situations=None):
                     yield {"event": "row", "query": label, "n": n, "exact": ex, "estimate": est, "abs_error": None if est is None else abs(est - ex), "accepted": one["accepted"],
                            "mean_abs_error": float(np.mean(errs)) if errs else None, "k": k + 1, "repeats": repeats}
     yield {"event": "done", "ms": int((time.time() - t0) * 1000)}
-=======
->>>>>>> origin/main
