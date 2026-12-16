@@ -30,9 +30,9 @@
     256,
     256
    ],
-   "loop_ms": 16.001558243333324,
-   "vectorised_ms": 0.10716936000003822,
-   "speedup": 149.31094338276927
+   "loop_ms": 14.87728032333333,
+   "vectorised_ms": 0.057071380000005924,
+   "speedup": 260.67847532917176
   },
   "peas": {
    "Performance": "Total travel cost (sum of terrain costs plus the penalties of the active twists) to deliver every parcel; stay within the fuel limit; win the race against the rival; minimise replans.",
@@ -79,8 +79,8 @@
     "nodes_expanded": 232,
     "stored_states": 259,
     "largest_frontier": 28,
-    "runtime_ms": 3.43,
-    "peak_memory_KB": 45.5
+    "runtime_ms": 3.45,
+    "peak_memory_KB": 45.6
    },
    {
     "algorithm": "DFS",
@@ -90,7 +90,7 @@
     "nodes_expanded": 82,
     "stored_states": 0,
     "largest_frontier": 37,
-    "runtime_ms": 0.9,
+    "runtime_ms": 0.96,
     "peak_memory_KB": 19.7
    },
    {
@@ -101,7 +101,7 @@
     "nodes_expanded": 234,
     "stored_states": 275,
     "largest_frontier": 42,
-    "runtime_ms": 3.39,
+    "runtime_ms": 3.41,
     "peak_memory_KB": 34.5
    },
    {
@@ -112,7 +112,7 @@
     "nodes_expanded": 571,
     "stored_states": 0,
     "largest_frontier": 25,
-    "runtime_ms": 6.87,
+    "runtime_ms": 6.79,
     "peak_memory_KB": 12.2
    },
    {
@@ -123,8 +123,8 @@
     "nodes_expanded": 85186,
     "stored_states": 19,
     "largest_frontier": 19,
-    "runtime_ms": 1290.12,
-    "peak_memory_KB": 43.6
+    "runtime_ms": 1058.05,
+    "peak_memory_KB": 42.5
    },
    {
     "algorithm": "Greedy [ours]",
@@ -134,7 +134,7 @@
     "nodes_expanded": 20,
     "stored_states": 31,
     "largest_frontier": 12,
-    "runtime_ms": 4.25,
+    "runtime_ms": 2.98,
     "peak_memory_KB": 19.7
    },
    {
@@ -145,7 +145,7 @@
     "nodes_expanded": 33,
     "stored_states": 52,
     "largest_frontier": 20,
-    "runtime_ms": 1.2,
+    "runtime_ms": 0.86,
     "peak_memory_KB": 13.6
    },
    {
@@ -156,7 +156,7 @@
     "nodes_expanded": 169,
     "stored_states": 189,
     "largest_frontier": 26,
-    "runtime_ms": 4.75,
+    "runtime_ms": 3.06,
     "peak_memory_KB": 20.3
    },
    {
@@ -167,7 +167,7 @@
     "nodes_expanded": 136,
     "stored_states": 170,
     "largest_frontier": 37,
-    "runtime_ms": 4.31,
+    "runtime_ms": 2.91,
     "peak_memory_KB": 20.8
    },
    {
@@ -178,7 +178,7 @@
     "nodes_expanded": 100,
     "stored_states": 140,
     "largest_frontier": 41,
-    "runtime_ms": 3.04,
+    "runtime_ms": 1.94,
     "peak_memory_KB": 21.5
    },
    {
@@ -189,7 +189,7 @@
     "nodes_expanded": 85,
     "stored_states": 120,
     "largest_frontier": 38,
-    "runtime_ms": 2.66,
+    "runtime_ms": 1.74,
     "peak_memory_KB": 16.7
    }
   ],
@@ -339,8 +339,8 @@
     "nodes_expanded": 6549,
     "stored_states": 6820,
     "largest_frontier": 313,
-    "runtime_ms": 153.65,
-    "peak_memory_KB": 988.7,
+    "runtime_ms": 109.17,
+    "peak_memory_KB": 988.4,
     "twists": "no twists"
    },
    {
@@ -351,8 +351,8 @@
     "nodes_expanded": 1174,
     "stored_states": 1344,
     "largest_frontier": 180,
-    "runtime_ms": 37.98,
-    "peak_memory_KB": 283.9,
+    "runtime_ms": 31.17,
+    "peak_memory_KB": 207.9,
     "twists": "no twists"
    },
    {
@@ -363,8 +363,8 @@
     "nodes_expanded": 1537,
     "stored_states": 1720,
     "largest_frontier": 204,
-    "runtime_ms": 65.28,
-    "peak_memory_KB": 208.0,
+    "runtime_ms": 121.32,
+    "peak_memory_KB": 243.0,
     "twists": "no twists"
    },
    {
@@ -375,8 +375,8 @@
     "nodes_expanded": 3064,
     "stored_states": 3319,
     "largest_frontier": 279,
-    "runtime_ms": 134.61,
-    "peak_memory_KB": 473.4,
+    "runtime_ms": 78.86,
+    "peak_memory_KB": 492.6,
     "twists": "no twists"
    },
    {
@@ -387,8 +387,8 @@
     "nodes_expanded": 232,
     "stored_states": 338,
     "largest_frontier": 107,
-    "runtime_ms": 7.4,
-    "peak_memory_KB": 137.7,
+    "runtime_ms": 4.52,
+    "peak_memory_KB": 137.8,
     "twists": "no twists"
    },
    {
@@ -399,7 +399,7 @@
     "nodes_expanded": 2537,
     "stored_states": 6336,
     "largest_frontier": 666,
-    "runtime_ms": 145.08,
+    "runtime_ms": 121.01,
     "peak_memory_KB": 1672.9,
     "twists": "fuel (assigned)"
    },
@@ -411,7 +411,7 @@
     "nodes_expanded": 3340,
     "stored_states": 8319,
     "largest_frontier": 965,
-    "runtime_ms": 170.0,
+    "runtime_ms": 176.47,
     "peak_memory_KB": 1757.0,
     "twists": "fuel (assigned)"
    },
@@ -423,7 +423,7 @@
     "nodes_expanded": 35633,
     "stored_states": 43647,
     "largest_frontier": 8015,
-    "runtime_ms": 1526.66,
+    "runtime_ms": 1088.22,
     "peak_memory_KB": 9956.1,
     "twists": "fuel (assigned)"
    },
@@ -435,7 +435,7 @@
     "nodes_expanded": 6605,
     "stored_states": 6866,
     "largest_frontier": 295,
-    "runtime_ms": 194.09,
+    "runtime_ms": 111.39,
     "peak_memory_KB": 985.1,
     "twists": "wind_drift (assigned)"
    },
@@ -447,7 +447,7 @@
     "nodes_expanded": 1444,
     "stored_states": 1618,
     "largest_frontier": 185,
-    "runtime_ms": 68.41,
+    "runtime_ms": 41.49,
     "peak_memory_KB": 309.3,
     "twists": "wind_drift (assigned)"
    },
@@ -459,7 +459,7 @@
     "nodes_expanded": 1916,
     "stored_states": 2166,
     "largest_frontier": 264,
-    "runtime_ms": 82.8,
+    "runtime_ms": 52.09,
     "peak_memory_KB": 244.8,
     "twists": "wind_drift (assigned)"
    },
@@ -471,7 +471,7 @@
     "nodes_expanded": 3331,
     "stored_states": 3645,
     "largest_frontier": 336,
-    "runtime_ms": 146.37,
+    "runtime_ms": 84.69,
     "peak_memory_KB": 517.6,
     "twists": "wind_drift (assigned)"
    },
@@ -483,7 +483,7 @@
     "nodes_expanded": 232,
     "stored_states": 338,
     "largest_frontier": 107,
-    "runtime_ms": 7.1,
+    "runtime_ms": 4.43,
     "peak_memory_KB": 65.7,
     "twists": "wind_drift (assigned)"
    },
@@ -495,7 +495,7 @@
     "nodes_expanded": 5491,
     "stored_states": 5757,
     "largest_frontier": 268,
-    "runtime_ms": 157.43,
+    "runtime_ms": 97.95,
     "peak_memory_KB": 968.0,
     "twists": "traffic (3rd twist)"
    },
@@ -507,7 +507,7 @@
     "nodes_expanded": 490,
     "stored_states": 595,
     "largest_frontier": 113,
-    "runtime_ms": 100.24,
+    "runtime_ms": 60.82,
     "peak_memory_KB": 335.8,
     "twists": "traffic (3rd twist)"
    },
@@ -519,7 +519,7 @@
     "nodes_expanded": 1079,
     "stored_states": 1230,
     "largest_frontier": 164,
-    "runtime_ms": 48.73,
+    "runtime_ms": 27.18,
     "peak_memory_KB": 127.8,
     "twists": "traffic (3rd twist)"
    },
@@ -531,7 +531,7 @@
     "nodes_expanded": 2519,
     "stored_states": 2745,
     "largest_frontier": 241,
-    "runtime_ms": 111.64,
+    "runtime_ms": 66.34,
     "peak_memory_KB": 449.4,
     "twists": "traffic (3rd twist)"
    },
@@ -543,7 +543,7 @@
     "nodes_expanded": 117,
     "stored_states": 199,
     "largest_frontier": 83,
-    "runtime_ms": 3.76,
+    "runtime_ms": 2.13,
     "peak_memory_KB": 26.5,
     "twists": "traffic (3rd twist)"
    },
@@ -555,7 +555,7 @@
     "nodes_expanded": 37011,
     "stored_states": 38713,
     "largest_frontier": 1932,
-    "runtime_ms": 1285.6,
+    "runtime_ms": 874.34,
     "peak_memory_KB": 5959.3,
     "twists": "rush_hour (optional)"
    },
@@ -567,8 +567,8 @@
     "nodes_expanded": 8214,
     "stored_states": 9216,
     "largest_frontier": 1174,
-    "runtime_ms": 376.73,
-    "peak_memory_KB": 1767.0,
+    "runtime_ms": 326.4,
+    "peak_memory_KB": 1745.7,
     "twists": "rush_hour (optional)"
    },
    {
@@ -579,7 +579,7 @@
     "nodes_expanded": 10340,
     "stored_states": 11697,
     "largest_frontier": 1563,
-    "runtime_ms": 328.13,
+    "runtime_ms": 339.84,
     "peak_memory_KB": 2392.4,
     "twists": "rush_hour (optional)"
    },
@@ -591,7 +591,7 @@
     "nodes_expanded": 18449,
     "stored_states": 19998,
     "largest_frontier": 1830,
-    "runtime_ms": 610.02,
+    "runtime_ms": 616.79,
     "peak_memory_KB": 3333.0,
     "twists": "rush_hour (optional)"
    },
@@ -603,7 +603,7 @@
     "nodes_expanded": 1021,
     "stored_states": 1410,
     "largest_frontier": 390,
-    "runtime_ms": 21.13,
+    "runtime_ms": 20.53,
     "peak_memory_KB": 254.9,
     "twists": "rush_hour (optional)"
    },
@@ -615,7 +615,7 @@
     "nodes_expanded": 2609,
     "stored_states": 5933,
     "largest_frontier": 977,
-    "runtime_ms": 106.68,
+    "runtime_ms": 106.28,
     "peak_memory_KB": 1497.7,
     "twists": "fuel+wind+traffic"
    }
@@ -1127,12 +1127,12 @@
     "nodes": "1345.7 \u00b1 147.2",
     "nodes_mean": 1345.7,
     "nodes_hw": 147.18697705937822,
-    "runtime_ms": "21.2 \u00b1 2.3",
-    "runtime_ms_mean": 21.20435446666799,
-    "runtime_ms_hw": 2.2981924954535833,
+    "runtime_ms": "20.5 \u00b1 2.3",
+    "runtime_ms_mean": 20.460698599999223,
+    "runtime_ms_hw": 2.318321070231429,
     "peak_KB": "164.2 \u00b1 17.3",
-    "peak_KB_mean": 164.225,
-    "peak_KB_hw": 17.26903068018768,
+    "peak_KB_mean": 164.23046875,
+    "peak_KB_hw": 17.266708926259266,
     "cost": "38.3 \u00b1 2.8",
     "cost_mean": 38.3,
     "cost_hw": 2.7738511656904428
@@ -1144,12 +1144,12 @@
     "nodes": "83.8 \u00b1 24.2",
     "nodes_mean": 83.83333333333333,
     "nodes_hw": 24.200692094679262,
-    "runtime_ms": "12.4 \u00b1 0.7",
-    "runtime_ms_mean": 12.446177533341066,
-    "runtime_ms_hw": 0.6977361385330969,
-    "peak_KB": "73.5 \u00b1 5.0",
-    "peak_KB_mean": 73.51744791666667,
-    "peak_KB_hw": 4.9638920746271,
+    "runtime_ms": "12.3 \u00b1 0.6",
+    "runtime_ms_mean": 12.30709499999847,
+    "runtime_ms_hw": 0.6275502180261427,
+    "peak_KB": "73.6 \u00b1 5.0",
+    "peak_KB_mean": 73.61875,
+    "peak_KB_hw": 4.954697252748836,
     "cost": "38.3 \u00b1 2.8",
     "cost_mean": 38.3,
     "cost_hw": 2.7738511656904428
@@ -1161,12 +1161,12 @@
     "nodes": "130.8 \u00b1 34.7",
     "nodes_mean": 130.83333333333334,
     "nodes_hw": 34.74318498695897,
-    "runtime_ms": "6.3 \u00b1 1.4",
-    "runtime_ms_mean": 6.261690466662155,
-    "runtime_ms_hw": 1.4395114542290506,
+    "runtime_ms": "6.2 \u00b1 1.5",
+    "runtime_ms_mean": 6.186541300000196,
+    "runtime_ms_hw": 1.5132063280091181,
     "peak_KB": "34.9 \u00b1 6.6",
-    "peak_KB_mean": 34.911458333333336,
-    "peak_KB_hw": 6.594261983131412,
+    "peak_KB_mean": 34.919270833333336,
+    "peak_KB_hw": 6.5919750778291375,
     "cost": "38.3 \u00b1 2.8",
     "cost_mean": 38.3,
     "cost_hw": 2.7738511656904428
@@ -1178,12 +1178,12 @@
     "nodes": "407.9 \u00b1 81.0",
     "nodes_mean": 407.9,
     "nodes_hw": 80.95616506313473,
-    "runtime_ms": "10.6 \u00b1 2.0",
-    "runtime_ms_mean": 10.601587899996426,
-    "runtime_ms_hw": 1.9798689600694779,
+    "runtime_ms": "10.1 \u00b1 2.0",
+    "runtime_ms_mean": 10.083919299999877,
+    "runtime_ms_hw": 2.0179438158768677,
     "peak_KB": "69.3 \u00b1 11.0",
-    "peak_KB_mean": 69.32057291666666,
-    "peak_KB_hw": 11.015784930620374,
+    "peak_KB_mean": 69.32838541666666,
+    "peak_KB_hw": 11.015378108074383,
     "cost": "38.3 \u00b1 2.8",
     "cost_mean": 38.3,
     "cost_hw": 2.7738511656904428
@@ -1195,12 +1195,12 @@
     "nodes": "815.3 \u00b1 106.4",
     "nodes_mean": 815.2666666666667,
     "nodes_hw": 106.42917155271294,
-    "runtime_ms": "20.4 \u00b1 2.6",
-    "runtime_ms_mean": 20.438278500008284,
-    "runtime_ms_hw": 2.5524944090779824,
-    "peak_KB": "117.8 \u00b1 15.7",
-    "peak_KB_mean": 117.7984375,
-    "peak_KB_hw": 15.742838082284745,
+    "runtime_ms": "19.6 \u00b1 2.6",
+    "runtime_ms_mean": 19.56894600000017,
+    "runtime_ms_hw": 2.5537708508526182,
+    "peak_KB": "117.7 \u00b1 15.7",
+    "peak_KB_mean": 117.73515625,
+    "peak_KB_hw": 15.744488292248466,
     "cost": "38.3 \u00b1 2.8",
     "cost_mean": 38.3,
     "cost_hw": 2.7738511656904428
@@ -1213,11 +1213,11 @@
     "nodes_mean": 40.6,
     "nodes_hw": 4.196746794768571,
     "runtime_ms": "1.3 \u00b1 0.1",
-    "runtime_ms_mean": 1.3394573333357584,
-    "runtime_ms_hw": 0.13351536700715647,
+    "runtime_ms_mean": 1.282324466667717,
+    "runtime_ms_hw": 0.11208945013406393,
     "peak_KB": "19.8 \u00b1 2.1",
-    "peak_KB_mean": 19.826302083333335,
-    "peak_KB_hw": 2.1442928914544974,
+    "peak_KB_mean": 19.834114583333335,
+    "peak_KB_hw": 2.1437600485022026,
     "cost": "43.4 \u00b1 3.4",
     "cost_mean": 43.4,
     "cost_hw": 3.4090921836582893
@@ -1229,12 +1229,12 @@
     "nodes": "91.1 \u00b1 28.6",
     "nodes_mean": 91.1,
     "nodes_hw": 28.64972487171807,
-    "runtime_ms": "3.7 \u00b1 1.2",
-    "runtime_ms_mean": 3.7417180666636796,
-    "runtime_ms_hw": 1.1513486131480097,
-    "peak_KB": "60.8 \u00b1 16.2",
-    "peak_KB_mean": 60.83046875,
-    "peak_KB_hw": 16.190210757520983,
+    "runtime_ms": "3.6 \u00b1 1.1",
+    "runtime_ms_mean": 3.572351900001062,
+    "runtime_ms_hw": 1.0557620683127613,
+    "peak_KB": "60.8 \u00b1 16.1",
+    "peak_KB_mean": 60.83828125,
+    "peak_KB_hw": 16.130295080784673,
     "cost": "38.3 \u00b1 2.8",
     "cost_mean": 38.3,
     "cost_hw": 2.7738511656904428
@@ -1246,12 +1246,12 @@
     "nodes": "164.3 \u00b1 31.7",
     "nodes_mean": 164.3,
     "nodes_hw": 31.71552518541799,
-    "runtime_ms": "4.7 \u00b1 0.8",
-    "runtime_ms_mean": 4.72966839999837,
-    "runtime_ms_hw": 0.8129562127890493,
+    "runtime_ms": "4.6 \u00b1 0.8",
+    "runtime_ms_mean": 4.602387666668524,
+    "runtime_ms_hw": 0.835759587980468,
     "peak_KB": "54.8 \u00b1 9.4",
-    "peak_KB_mean": 54.827083333333334,
-    "peak_KB_hw": 9.449399126014049,
+    "peak_KB_mean": 54.834895833333334,
+    "peak_KB_hw": 9.44833662107435,
     "cost": "45.5 \u00b1 3.4",
     "cost_mean": 45.53333333333333,
     "cost_hw": 3.3880601386972855
@@ -1263,12 +1263,12 @@
     "nodes": "644.2 \u00b1 170.0",
     "nodes_mean": 644.2,
     "nodes_hw": 170.03540098386463,
-    "runtime_ms": "18.7 \u00b1 4.6",
-    "runtime_ms_mean": 18.667091700003386,
-    "runtime_ms_hw": 4.6315912764705915,
+    "runtime_ms": "18.2 \u00b1 4.6",
+    "runtime_ms_mean": 18.24180293333389,
+    "runtime_ms_hw": 4.554800971845933,
     "peak_KB": "179.1 \u00b1 38.3",
-    "peak_KB_mean": 179.13671875,
-    "peak_KB_hw": 38.29489646446009,
+    "peak_KB_mean": 179.14453125,
+    "peak_KB_hw": 38.293187920725856,
     "cost": "50.4 \u00b1 3.5",
     "cost_mean": 50.4,
     "cost_hw": 3.4885558729500916
@@ -1641,97 +1641,159 @@
     "slip": 0.5
    }
   ],
-  "tuning_ties": 22,
+  "tune_starts": [
+   [
+    [
+     10,
+     0
+    ],
+    [
+     0,
+     10
+    ]
+   ],
+   [
+    [
+     2,
+     8
+    ],
+    [
+     6,
+     0
+    ]
+   ],
+   [
+    [
+     2,
+     9
+    ],
+    [
+     0,
+     1
+    ]
+   ],
+   [
+    [
+     5,
+     0
+    ],
+    [
+     10,
+     0
+    ]
+   ],
+   [
+    [
+     5,
+     3
+    ],
+    [
+     7,
+     0
+    ]
+   ],
+   [
+    [
+     3,
+     4
+    ],
+    [
+     5,
+     1
+    ]
+   ]
+  ],
+  "tuning_ties": 13,
   "tie_break": [
    {
     "race_lead": 0.5,
-    "keep_away": 0.0,
-    "progress": 0.0,
-    "mobility": 0.0,
-    "suite_win_rate": 0.325,
-    "suite_ci": [
-     0.248,
-     0.413
-    ],
-    "win_vs_chaser": 0.075,
-    "win_vs_interceptor": 0.0,
-    "win_vs_blocker": 0.9,
-    "avg_turns": 17.9,
-    "games": 120,
-    "win_rate": 0.325,
-    "loss_rate": 0.675
-   },
-   {
-    "race_lead": 0.5,
-    "keep_away": 0.0,
-    "progress": 0.5,
-    "mobility": 0.0,
-    "suite_win_rate": 0.325,
-    "suite_ci": [
-     0.248,
-     0.413
-    ],
-    "win_vs_chaser": 0.075,
-    "win_vs_interceptor": 0.0,
-    "win_vs_blocker": 0.9,
-    "avg_turns": 17.9,
-    "games": 120,
-    "win_rate": 0.325,
-    "loss_rate": 0.675
-   },
-   {
-    "race_lead": 0.5,
-    "keep_away": 0.0,
+    "keep_away": 1.5,
     "progress": 1.5,
     "mobility": 0.0,
-    "suite_win_rate": 0.325,
+    "suite_win_rate": 0.566,
     "suite_ci": [
-     0.248,
-     0.413
+     0.508,
+     0.622
     ],
-    "win_vs_chaser": 0.075,
-    "win_vs_interceptor": 0.0,
-    "win_vs_blocker": 0.9,
-    "avg_turns": 17.9,
-    "games": 120,
-    "win_rate": 0.325,
-    "loss_rate": 0.675
+    "win_vs_chaser": 0.469,
+    "win_vs_interceptor": 0.323,
+    "win_vs_blocker": 0.906,
+    "avg_turns": 11.43,
+    "games": 288,
+    "win_rate": 0.566,
+    "loss_rate": 0.434
+   },
+   {
+    "race_lead": 1.0,
+    "keep_away": 1.5,
+    "progress": 1.5,
+    "mobility": 0.0,
+    "suite_win_rate": 0.566,
+    "suite_ci": [
+     0.508,
+     0.622
+    ],
+    "win_vs_chaser": 0.469,
+    "win_vs_interceptor": 0.323,
+    "win_vs_blocker": 0.906,
+    "avg_turns": 11.43,
+    "games": 288,
+    "win_rate": 0.566,
+    "loss_rate": 0.434
    },
    {
     "race_lead": 0.5,
     "keep_away": 0.5,
     "progress": 0.5,
     "mobility": 0.0,
-    "suite_win_rate": 0.325,
+    "suite_win_rate": 0.566,
     "suite_ci": [
-     0.248,
-     0.413
+     0.508,
+     0.622
     ],
-    "win_vs_chaser": 0.075,
-    "win_vs_interceptor": 0.0,
-    "win_vs_blocker": 0.9,
-    "avg_turns": 17.9,
-    "games": 120,
-    "win_rate": 0.325,
-    "loss_rate": 0.675
+    "win_vs_chaser": 0.469,
+    "win_vs_interceptor": 0.323,
+    "win_vs_blocker": 0.906,
+    "avg_turns": 11.45,
+    "games": 288,
+    "win_rate": 0.566,
+    "loss_rate": 0.434
    },
    {
     "race_lead": 0.5,
     "keep_away": 0.5,
     "progress": 1.5,
     "mobility": 0.0,
-    "suite_win_rate": 0.325,
+    "suite_win_rate": 0.566,
     "suite_ci": [
-     0.248,
-     0.413
+     0.508,
+     0.622
     ],
-    "win_vs_chaser": 0.075,
-    "win_vs_interceptor": 0.0,
-    "win_vs_blocker": 0.9,
-    "avg_turns": 17.9,
-    "games": 120,
-    "win_rate": 0.325,
-    "loss_rate": 0.675
+    "win_vs_chaser": 0.469,
+    "win_vs_interceptor": 0.323,
+    "win_vs_blocker": 0.906,
+    "avg_turns": 11.45,
+    "games": 288,
+    "win_rate": 0.566,
+    "loss_rate": 0.434
+   },
+   {
+    "race_lead": 1.0,
+    "keep_away": 0.5,
+    "progress": 0.5,
+    "mobility": 0.0,
+    "suite_win_rate": 0.566,
+    "suite_ci": [
+     0.508,
+     0.622
+    ],
+    "win_vs_chaser": 0.469,
+    "win_vs_interceptor": 0.323,
+    "win_vs_blocker": 0.906,
+    "avg_turns": 11.45,
+    "games": 288,
+    "win_rate": 0.566,
+    "loss_rate": 0.434
    }
   ],
   "tune_slip": 0.4,
@@ -1751,99 +1813,99 @@
   "tuning_top": [
    {
     "race_lead": 0.5,
-    "keep_away": 0.0,
-    "progress": 0.0,
-    "mobility": 0.0,
-    "suite_win_rate": 0.325,
-    "suite_ci": [
-     0.248,
-     0.413
-    ],
-    "win_vs_chaser": 0.075,
-    "win_vs_interceptor": 0.0,
-    "win_vs_blocker": 0.9,
-    "avg_turns": 17.9,
-    "games": 120,
-    "win_rate": 0.325,
-    "loss_rate": 0.675
-   },
-   {
-    "race_lead": 0.5,
-    "keep_away": 0.0,
-    "progress": 0.5,
-    "mobility": 0.0,
-    "suite_win_rate": 0.325,
-    "suite_ci": [
-     0.248,
-     0.413
-    ],
-    "win_vs_chaser": 0.075,
-    "win_vs_interceptor": 0.0,
-    "win_vs_blocker": 0.9,
-    "avg_turns": 17.9,
-    "games": 120,
-    "win_rate": 0.325,
-    "loss_rate": 0.675
-   },
-   {
-    "race_lead": 0.5,
-    "keep_away": 0.0,
+    "keep_away": 1.5,
     "progress": 1.5,
     "mobility": 0.0,
-    "suite_win_rate": 0.325,
+    "suite_win_rate": 0.566,
     "suite_ci": [
-     0.248,
-     0.413
+     0.508,
+     0.622
     ],
-    "win_vs_chaser": 0.075,
-    "win_vs_interceptor": 0.0,
-    "win_vs_blocker": 0.9,
-    "avg_turns": 17.9,
-    "games": 120,
-    "win_rate": 0.325,
-    "loss_rate": 0.675
+    "win_vs_chaser": 0.469,
+    "win_vs_interceptor": 0.323,
+    "win_vs_blocker": 0.906,
+    "avg_turns": 11.43,
+    "games": 288,
+    "win_rate": 0.566,
+    "loss_rate": 0.434
+   },
+   {
+    "race_lead": 1.0,
+    "keep_away": 1.5,
+    "progress": 1.5,
+    "mobility": 0.0,
+    "suite_win_rate": 0.566,
+    "suite_ci": [
+     0.508,
+     0.622
+    ],
+    "win_vs_chaser": 0.469,
+    "win_vs_interceptor": 0.323,
+    "win_vs_blocker": 0.906,
+    "avg_turns": 11.43,
+    "games": 288,
+    "win_rate": 0.566,
+    "loss_rate": 0.434
    },
    {
     "race_lead": 0.5,
     "keep_away": 0.5,
     "progress": 0.5,
     "mobility": 0.0,
-    "suite_win_rate": 0.325,
+    "suite_win_rate": 0.566,
     "suite_ci": [
-     0.248,
-     0.413
+     0.508,
+     0.622
     ],
-    "win_vs_chaser": 0.075,
-    "win_vs_interceptor": 0.0,
-    "win_vs_blocker": 0.9,
-    "avg_turns": 17.9,
-    "games": 120,
-    "win_rate": 0.325,
-    "loss_rate": 0.675
+    "win_vs_chaser": 0.469,
+    "win_vs_interceptor": 0.323,
+    "win_vs_blocker": 0.906,
+    "avg_turns": 11.45,
+    "games": 288,
+    "win_rate": 0.566,
+    "loss_rate": 0.434
    },
    {
     "race_lead": 0.5,
     "keep_away": 0.5,
     "progress": 1.5,
     "mobility": 0.0,
-    "suite_win_rate": 0.325,
+    "suite_win_rate": 0.566,
     "suite_ci": [
-     0.248,
-     0.413
+     0.508,
+     0.622
     ],
-    "win_vs_chaser": 0.075,
-    "win_vs_interceptor": 0.0,
-    "win_vs_blocker": 0.9,
-    "avg_turns": 17.9,
-    "games": 120,
-    "win_rate": 0.325,
-    "loss_rate": 0.675
+    "win_vs_chaser": 0.469,
+    "win_vs_interceptor": 0.323,
+    "win_vs_blocker": 0.906,
+    "avg_turns": 11.45,
+    "games": 288,
+    "win_rate": 0.566,
+    "loss_rate": 0.434
+   },
+   {
+    "race_lead": 1.0,
+    "keep_away": 0.5,
+    "progress": 0.5,
+    "mobility": 0.0,
+    "suite_win_rate": 0.566,
+    "suite_ci": [
+     0.508,
+     0.622
+    ],
+    "win_vs_chaser": 0.469,
+    "win_vs_interceptor": 0.323,
+    "win_vs_blocker": 0.906,
+    "avg_turns": 11.45,
+    "games": 288,
+    "win_rate": 0.566,
+    "loss_rate": 0.434
    }
   ],
   "best_weights": {
    "race_lead": 0.5,
-   "keep_away": 0.0,
-   "progress": 0.0,
+   "keep_away": 1.5,
+   "progress": 1.5,
    "mobility": 0.0
   },
   "tuned_games": {
@@ -2802,5 +2864,5 @@
   "aborted": false,
   "llm_errors": []
  },
- "runtime_seconds": 93.3
+ "runtime_seconds": 94.4
 }
