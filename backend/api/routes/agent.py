@@ -71,7 +71,7 @@ def agent_stream(req: DispatchReq):
                 clock = {"t": _t.time(), "t0": _t.time()}
                 def wait(retry=False):
                     clock["t"] = _t.time()
-                    q.put(line(event="llm_wait", step=st["step"] + 1, retry=retry, prompt=L.user_message(ctx.n_stops, req.request, st["trace"], st["feedback"])))
+                    q.put(line(event="llm_wait", step=st["step"] + 1, retry=retry, prompt=L.user_message(ctx.n_stops, req.request, st["trace"], st["feedback"]), system=L.system_prompt()))
                 wait()
                 for chunk in graph.stream(st, {"recursion_limit": 40}, stream_mode="updates"):
                     for node, upd in chunk.items():

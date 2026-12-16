@@ -242,11 +242,17 @@ def run_everything(quick=False, use_real_llm=False, log=print, llm_config=None):
     tune_slips = sorted({round(slip, 2), 0.4})
     tune_ar = __import__("algorithms.tower.rival_task", fromlist=["x"]).arena_instance(main, 11)      # bigger, harder board: the 7x7 window cannot tell weights apart
     tg = Gm.RivalGame(tune_ar["game_window_size"], tune_ar["game_parcel_cell"], tune_ar["evaluation_weights"], tune_ar["game_blocked_cells"])
-    tune = Gm.tune_weights_suite(tg.window_size, tg.parcel_cell, tg.blocked_cells, list(Gm.RIVAL_TYPE_WEIGHTS), tuple(tune_ar["game_agent_start"]), tuple(tune_ar["game_rival_start"]), tune_slips, seed0 + 1, 2, depth, games=6 if quick else 12)
+    import random as _rnd
+    _free = [(r_, c_) for r_ in range(tg.window_size) for c_ in range(tg.window_size) if (r_, c_) not in tg.blocked_cells and (r_, c_) != tg.parcel_cell]; _rr = _rnd.Random(seed0 + 5); tune_starts = [(tuple(tune_ar["game_agent_start"]), tuple(tune_ar["game_rival_start"]))]
+    while len(tune_starts) < 6:
+        a_, r_ = _rr.sample(_free, 2)
+        if abs(a_[0] - r_[0]) + abs(a_[1] - r_[1]) >= 5 and abs(a_[0] - tg.parcel_cell[0]) + abs(a_[1] - tg.parcel_cell[1]) <= abs(r_[0] - tg.parcel_cell[0]) + abs(r_[1] - tg.parcel_cell[1]) + 2: tune_starts.append((a_, r_))
+    R["C"]["tune_starts"] = [[list(a_), list(r_)] for a_, r_ in tune_starts]
+    tune = Gm.tune_weights_suite(tg.window_size, tg.parcel_cell, tg.blocked_cells, list(Gm.RIVAL_TYPE_WEIGHTS), tuple(tune_ar["game_agent_start"]), tuple(tune_ar["game_rival_start"]), tune_slips, seed0 + 1, 2, depth, games=3 if quick else 4, starts=tune_starts)
     # stage 2: sets that tie for first place are played again with a deeper agent (depth 3), a deeper rival and more games, to break the tie
     keys = ("race_lead", "keep_away", "progress", "mobility"); top = [r for r in tune if r["suite_win_rate"] == tune[0]["suite_win_rate"]]; R["C"]["tuning_ties"] = len(top)
     if len(top) > 1:
-        ref = Gm.tune_weights_suite(tg.window_size, tg.parcel_cell, tg.blocked_cells, list(Gm.RIVAL_TYPE_WEIGHTS), tuple(tune_ar["game_agent_start"]), tuple(tune_ar["game_rival_start"]), tune_slips, seed0 + 2, 3, depth, games=10 if quick else 20, combos=[tuple(r[k] for k in keys) for r in top])
+        ref = Gm.tune_weights_suite(tg.window_size, tg.parcel_cell, tg.blocked_cells, list(Gm.RIVAL_TYPE_WEIGHTS), tuple(tune_ar["game_agent_start"]), tuple(tune_ar["game_rival_start"]), tune_slips, seed0 + 2, 3, depth, games=4 if quick else 8, starts=tune_starts, combos=[tuple(r[k] for k in keys) for r in top])
         save_table(pd.DataFrame(ref), "C3b_tie_break", stamp); R["C"]["tie_break"] = ref[:5]; tune = ref + [r for r in tune if r not in top]
     save_table(pd.DataFrame(tune), "C3_weight_tuning", stamp); best = {k: tune[0][k] for k in ("race_lead", "keep_away", "progress", "mobility")}
     gt = Gm.RivalGame(g.window_size, g.parcel_cell, best, g.blocked_cells); o, t, sl = Gm.play_many(gt, rg, a0, r0, n_games, slip, seed0, 3, depth)
