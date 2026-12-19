@@ -299,3 +299,28 @@ def compare(inst, settings, model, days=10, seed=100, events=True, progress=None
             if on_day(d, {c: day_row(rows[c][d]) for c in CONFIGS}, table, paired): raise RunStopped()
     table, paired = summarise(rows, days)
     return {"table": table, "paired": paired, "days": [[day_row(r) for r in rows[c]] for c in CONFIGS], "lambda": settings["risk_factor"], "seconds": None}
+
+
+def lambda_sweep(inst, settings, model, days=20, lambdas=None, seed=100, events=True, on_step=None):
+    """Task 4 extra: where does risk-aware routing (C2) help or hurt compared with C1? The planner's lambda is varied, the world's true delay cost stays fixed
+    (settings['risk_factor']), so lambda=0 must give exactly C1. on_step(dict) is called after every simulated day, so a page can fill the table while it runs."""
+    import numpy as np
+    base = Planner(inst); L = slot_length(inst, base); lam0 = settings["risk_factor"]
+    lambdas = list(lambdas or (0.0, 0.5, lam0, 2.5, 4.0, 6.0)); lambdas = sorted(set(round(float(x), 2) for x in lambdas))
+    c1 = []
+    for d in range(days):
+        c1.append(run_day(inst, settings, model, seed + d, "C1", events=events, L=L, base_planner=base))
+        if on_step: on_step({"event": "baseline_day", "d": d, "n": days, "on_time_rate": c1[-1]["on_time_rate"]})
+    rows = []
+    for li, lam in enumerate(lambdas):
+        s2 = dict(settings, plan_lambda=lam); c2 = []
+        for d in range(days):
+            c2.append(run_day(inst, s2, model, seed + d, "C2", events=events, L=L, base_planner=base))
+            row = {"lambda": lam, "days": d + 1, "is_default": abs(lam - lam0) < 1e-9}
+            for key in ("on_time_rate", "route_cost", "late"):
+                diff = np.array([b[key] - a[key] for a, b in zip(c1, c2)], float); m = float(diff.mean()); h = float(1.96 * diff.std(ddof=1) / np.sqrt(len(diff))) if len(diff) > 1 else 0.0
+                row[key] = [round(m, 4), round(m - h, 4), round(m + h, 4)]
+            row["c2_on_time"] = round(float(np.mean([x["on_time_rate"] for x in c2])), 4)
+            if on_step: on_step({"event": "lambda_day", "li": li, "nl": len(lambdas), "d": d, "n": days, "row": row})
+        rows.append(row)
+    return {"lambdas": lambdas, "days": days, "rows": rows, "c1_on_time": round(float(np.mean([x["on_time_rate"] for x in c1])), 4), "default_lambda": lam0}

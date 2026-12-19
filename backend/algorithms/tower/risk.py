@@ -249,15 +249,16 @@ def _zone_updates(m, situations):
     return out
 
 
-def stream_risk(model, repeats=30, seed=11, situations=None):
+def stream_risk(model, repeats=30, seed=11, situations=None, records=None):
     """The whole Task 3 run, streamed: learn the tables by counting, answer the questions exactly, check every one by rejection sampling, explaining away, then the repeated-sampling table row by row."""
     t0 = time.time(); causes = model.causes
     yield {"event": "start", "records": model.n_records, "nodes": len(model.order), "queries": len(standard_queries(model)), "repeats": repeats}
     # 1. learning by counting: the same tables, learned from more and more simulated deliveries
     probe = ("P(Delay=yes | Weather=rain, RushHour=yes)", "Delay", {"Weather": "rain", "Rush": "yes"}, "yes")
-    for n in LEARN_STEPS:
+    steps = LEARN_STEPS if not records else tuple(sorted({max(100, int(records * f)) for f in (0.025, 0.1, 0.25, 0.5, 1.0)}))     # the page can choose how many simulated deliveries the tables are learned from
+    for n in steps:
         m = RiskModel(causes).learn(n=n, seed=7)
-        yield {"event": "learn", "n": n, "total": LEARN_STEPS[-1], "label": probe[0], "tables": m.cpt_tables(), **_zone_updates(m, situations), "p": m.exact(probe[1], probe[2])[probe[3]], "delay_rate": float(m.counts["Delay"].sum(axis=tuple(range(m.counts["Delay"].ndim - 1)))[1] / n) if m.counts["Delay"].ndim else None}
+        yield {"event": "learn", "n": n, "total": steps[-1], "label": probe[0], "tables": m.cpt_tables(), **_zone_updates(m, situations), "p": m.exact(probe[1], probe[2])[probe[3]], "delay_rate": float(m.counts["Delay"].sum(axis=tuple(range(m.counts["Delay"].ndim - 1)))[1] / n) if m.counts["Delay"].ndim else None}
     # 2. every standard question: exact first, then the sampling estimate settling towards it
     for qi, (label, q, ev, st) in enumerate(standard_queries(model)):
         yield {"event": "query", "i": qi, "label": label}

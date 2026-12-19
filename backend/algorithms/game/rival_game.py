@@ -46,7 +46,7 @@ class RivalGame:
 #   chaser      - only wants to get close to us: it follows us wherever we go.
 #   interceptor - races us to the parcel and tries to get there first (a little of "cut us off": it also likes to stand on our way).
 #   blocker     - does not race and does not catch: it walks onto our way and takes away our safe moves, so we must go around it.
-#                 It cannot make us lose; it makes the delivery late (more turns, sometimes not delivered in time).
+#                 It cannot touch us, but it makes the delivery late; a delivery after the deadline (shortest path + 3 turns) is lost, so it can win by delay.
 RIVAL_TYPE_WEIGHTS = {
     "chaser":      {"race_lead": 0.0, "keep_away": 3.0, "progress": 0.0, "mobility": 0.0, "in_way": 0.0},
     "interceptor": {"race_lead": 3.0, "keep_away": 0.0, "progress": 0.0, "mobility": 0.0, "in_way": 0.5},

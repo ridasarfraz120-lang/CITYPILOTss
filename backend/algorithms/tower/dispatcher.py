@@ -101,13 +101,18 @@ class SimulatedLLM:
         return json.dumps({"tool": tool, "args": args})
 
 
+def user_message(text, feedback=None):
+    """The user part of the prompt: the request, plus the validator's feedback after a rejected answer."""
+    return text if not feedback else f"{text}\n\nYour previous answer was rejected: {feedback}\nAnswer again with corrected JSON only."
+
+
 class RealLLM:
     def __init__(self, cfg):
         self.cfg = cfg; self.name = f"{cfg['provider']} · {cfg.get('model')}"
 
     def choose(self, text, tower, feedback=None):
         from ..llm_agent.llm_client import chat_text
-        user = text if not feedback else f"{text}\n\nYour previous answer was rejected: {feedback}\nAnswer again with corrected JSON only."
+        user = user_message(text, feedback)
         return chat_text(self.cfg, system_prompt(tower), user, max_tokens=900)
 
 
@@ -209,19 +214,23 @@ def answer_text(tool, args, res):
     return ""
 
 
-def dispatch(tower, text, llm, expected=None, max_attempts=2):
-    t0 = time.time(); attempts = []; feedback = None; final = None
+def dispatch(tower, text, llm, expected=None, max_attempts=2, on_event=None, rid=0):
+    """on_event(dict) is called at every step (prompt, reply, check, tool, observation) so a page can show the run while it happens."""
+    emit = (lambda e: on_event({**e, "rid": rid})) if on_event else (lambda e: None)
+    t0 = time.time(); attempts = []; feedback = None; final = None; sysmsg = system_prompt(tower)
     for k in range(max_attempts):
+        emit({"event": "prompt", "attempt": k + 1, "retry": k > 0, "system": sysmsg, "user": user_message(text, feedback), "llm": llm.name}); t1 = time.time()
         try: raw = llm.choose(text, tower, feedback)
-        except Exception as e: attempts.append({"raw": "", "error": str(e), "issues": [str(e)]}); break
+        except Exception as e: attempts.append({"raw": "", "error": str(e), "issues": [str(e)]}); emit({"event": "reply", "attempt": k + 1, "raw": "", "error": str(e), "ms": int((time.time() - t1) * 1000)}); emit({"event": "check", "attempt": k + 1, "ok": False, "issues": [str(e)]}); break
+        emit({"event": "reply", "attempt": k + 1, "raw": raw, "ms": int((time.time() - t1) * 1000)})
         call = parse_json(raw); problems = []; clean = None
         if call is None: problems.append("the reply was not valid JSON")
         else:
             clean, problems = validate_call(call, tower)
             intent = intent_of(text, tower)
             if not problems and intent and intent != call["tool"]: problems.append(f"the request looks like '{intent}' but you chose '{call['tool']}'")
-        attempts.append({"raw": raw, "call": call, "issues": problems})
-        if not problems: final = (call["tool"], clean); break
+        attempts.append({"raw": raw, "call": call, "issues": problems}); emit({"event": "check", "attempt": k + 1, "ok": not problems, "issues": problems})
+        if not problems: final = (call["tool"], clean); emit({"event": "tool", "tool": call["tool"], "args": clean}); break
         feedback = "; ".join(problems)
     incidents = []
     for a in attempts:
@@ -230,17 +239,27 @@ def dispatch(tower, text, llm, expected=None, max_attempts=2):
             incidents.append({"kind": kind, "text": i})
     out = {"request": text, "expected_tool": expected, "attempts": attempts, "incidents": incidents, "llm": llm.name, "seconds": round(time.time() - t0, 2)}
     if final:
-        tool, args = final; res = execute(tower, tool, args)
+        tool, args = final; res = execute(tower, tool, args); emit({"event": "observation", "tool": tool, "result": res, "answer": answer_text(tool, args, res)})
         out.update({"tool": tool, "args": args, "executed": True, "result": res, "answer": answer_text(tool, args, res), "wrong_final": bool(expected and tool != expected)})
     else:
         out.update({"tool": None, "args": None, "executed": False, "result": None, "answer": "I could not turn this into a safe tool call, so nothing was executed. " + (attempts[-1]["issues"][0] if attempts and attempts[-1]["issues"] else ""), "wrong_final": False})
     return out
 
 
-def run_suite(tower, llm, requests=None):
-    rows = [dispatch(tower, t, llm, g) for t, g in (requests or TEST_REQUESTS)]
+def run_suite(tower, llm, requests=None, on_event=None):
+    reqs = list(requests or TEST_REQUESTS); rows = []
+    for i, (t, g) in enumerate(reqs):
+        if on_event: on_event({"event": "request", "i": i, "n": len(reqs), "text": t, "expected": g})
+        r = dispatch(tower, t, llm, g, on_event=on_event, rid=i); rows.append(r)
+        if on_event: on_event({"event": "request_done", "i": i, "n": len(reqs), "row": r, "running": _suite_summary(rows, llm)})
+    return _suite_summary(rows, llm, with_rows=True)
+
+
+def _suite_summary(rows, llm, with_rows=False):
     kinds = {}
     for r in rows:
         for i in r["incidents"]: kinds[i["kind"]] = kinds.get(i["kind"], 0) + 1
-    return {"rows": rows, "incidents": kinds, "requests": len(rows), "executed": sum(1 for r in rows if r["executed"]), "blocked": sum(1 for r in rows if not r["executed"]),
-            "first_try_correct": sum(1 for r in rows if r["attempts"] and not r["attempts"][0]["issues"]), "wrong_final": sum(1 for r in rows if r["wrong_final"]), "llm": llm.name}
+    out = {"incidents": kinds, "requests": len(rows), "executed": sum(1 for r in rows if r["executed"]), "blocked": sum(1 for r in rows if not r["executed"]),
+           "first_try_correct": sum(1 for r in rows if r["attempts"] and not r["attempts"][0]["issues"]), "wrong_final": sum(1 for r in rows if r["wrong_final"]), "llm": llm.name}
+    if with_rows: out["rows"] = rows
+    return out

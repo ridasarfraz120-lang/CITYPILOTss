@@ -213,3 +213,16 @@ def constraint_table(settings, twist_name="fuel"):
         {"id": "e", "rule": f"At most {settings['charging_bays']} vehicles load at the depot in the same slot", "kind": "global (count)"},
         {"id": "f", "rule": f"Twist rule ({twist_name}): a vehicle has fuel for a limited number of deliveries per day", "kind": "global (count)"},
     ]
+
+
+def find_infeasible(inst, settings, planner, L, seed, n0=None, tries=40, node_limit=20000, time_limit=5):
+    """An over-constrained day on which backtracking PROVES that no schedule exists (it finishes without being aborted). Tries `tries` random days at n0 parcels,
+    then adds parcels (+10 each round) until one day is provably infeasible, so a fleet of any size gets such a day. Returns (parcels, n)."""
+    n = n0 or settings["stress_parcels"]; tight = None
+    for rnd in range(8):
+        for k in range(tries):
+            tight = make_parcels(inst, settings, planner, n, seed + k)
+            r = FleetCSP(tight, settings, planner, L, allow_base=0.5, max_factor=1.2).backtracking(node_limit=node_limit, time_limit=time_limit)
+            if not r["success"] and not r["aborted"]: return tight, n
+        n += 10; tries = 12
+    return tight, n

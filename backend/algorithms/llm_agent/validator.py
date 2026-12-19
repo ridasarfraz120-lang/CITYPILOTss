@@ -12,6 +12,53 @@ COVERAGE = [(r"avoid mud", lambda a: "mud" in (a.get("avoid_terrain") or []), "r
             (r"traffic", lambda a: "traffic" in (a.get("twists") or []), "request mentions traffic but twists lacks 'traffic'")]
 
 
+ALGO_ALIASES = {"a*": "astar", "a *": "astar", "a star": "astar", "a-star": "astar", "a_star": "astar", "dijkstra": "ucs", "uniform cost": "ucs", "uniform-cost": "ucs", "uniform cost search": "ucs",
+                "breadth first": "bfs", "breadth-first": "bfs", "greedy best first": "greedy", "greedy best-first": "greedy", "greedy search": "greedy"}
+TWIST_WORDS = {"fuel": r"\bfuel\b|charging", "wind_drift": r"\bwind\b|headwind|drift", "rush_hour": r"rush hour|rush_hour", "traffic": r"traffic"}
+
+
+def _num(v):
+    """'3', 'stop 3', 3.0 -> 3 (int); anything else is returned unchanged so the validator can reject it."""
+    if isinstance(v, bool): return v
+    if isinstance(v, float) and v.is_integer(): return int(v)
+    if isinstance(v, str):
+        m = re.fullmatch(r"\s*(?:stop\s*)?(\d+)\s*", v.lower())
+        if m: return int(m.group(1))
+    return v
+
+
+def normalize_args(action, args, request):
+    """Fix the harmless FORMAT slips of a small LLM (spelling of an algorithm, case, '3' instead of 3, a twist the request never mentioned) BEFORE validation.
+    Real errors (an invented stop, an unknown tool, a constraint of the request that was ignored) are NOT repaired here: the validator still rejects them.
+    Returns (clean_args, notes)."""
+    a = {k: v for k, v in dict(args or {}).items() if v is not None}; notes = []
+    if action == "plan_route":
+        alg = a.get("algorithm")
+        if isinstance(alg, str):
+            k = alg.strip().lower(); new = ALGO_ALIASES.get(k, k)
+            if new != alg: notes.append(f"algorithm '{alg}' -> '{new}'"); a["algorithm"] = new
+        for key in ("avoid_terrain", "twists"):
+            if isinstance(a.get(key), list):
+                new = []
+                for x in a[key]:
+                    y = str(x).strip().lower().replace(" ", "_").replace("-", "_") if isinstance(x, str) else x
+                    if key == "twists": y = {"wind": "wind_drift", "rush": "rush_hour"}.get(y, y)
+                    new.append(y)
+                if new != a[key]: notes.append(f"{key} spelling fixed"); a[key] = new
+        if isinstance(a.get("twists"), list):
+            low = (request or "").lower(); keep = [t for t in a["twists"] if t not in TWIST_WORDS or re.search(TWIST_WORDS[t], low)]
+            if keep != a["twists"]: notes.append(f"twists {sorted(set(a['twists']) - set(keep))} dropped: the request does not mention them"); a["twists"] = keep
+            if not a["twists"]: del a["twists"]
+        for key in ("first_stop", "fuel_capacity"):
+            if key in a and _num(a[key]) != a[key]: notes.append(f"{key} '{a[key]}' -> {_num(a[key])}"); a[key] = _num(a[key])
+        if isinstance(a.get("order"), list): a["order"] = [_num(x) for x in a["order"]]
+        if a.get("first_stop") and a.get("order") == [a["first_stop"]]: notes.append("order repeated first_stop: removed"); del a["order"]
+    if action == "simulate" and isinstance(a.get("slip_probability"), str):
+        try: a["slip_probability"] = float(a["slip_probability"]); notes.append("slip_probability text -> number")
+        except ValueError: pass
+    return a, notes
+
+
 def validate_call(ctx, action, args, request):
     from .langgraph_agent import ALGOS, TERRAIN_NAMES, TOOLS, TWISTS        # imported here: langgraph_agent imports this file too
     errs = []

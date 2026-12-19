@@ -3,6 +3,8 @@ import os, sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from fastapi.testclient import TestClient
 from api.server import app
+from data import loader as _D
+_D.GROUP_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "_no_group.json")     # tests must not depend on the group file saved on this machine
 
 c = TestClient(app)
 
@@ -63,7 +65,7 @@ def test_world_memory_lab_scenarios_visits_health():
 def test_group_edit_add_remove_validate():
     from data import loader as D
     ok3 = [{"name": "Ali Khan", "cms": "123456"}, {"name": "Sara Ahmed", "cms": "234567"}, {"name": "Omar Raza", "cms": "345678"}]
-    assert c.get("/api/group").json()["configured"] is False                                  # placeholders -> the UI asks for the names
+    assert c.get("/api/group").json()["configured"] is False                                  # names that only sit in the pickle are not "configured" -> the UI asks for them
     one = c.put("/api/group", json={"members": ok3[:1], "persist": False, "regenerate": False}); assert one.status_code == 200          # one member is enough now
     bad = c.put("/api/group", json={"members": ok3 + ok3[:2], "persist": False, "regenerate": False}); assert bad.status_code == 422 and "1 to 4" in bad.json()["detail"][0]
     bad2 = c.put("/api/group", json={"members": [{"name": "A", "cms": "x"}] * 3, "persist": False, "regenerate": False}); assert bad2.status_code == 422
@@ -94,7 +96,7 @@ def test_heuristic_field_is_json_safe_and_agent_stream_works():
     v = r.json()["values"]; assert any(x is not None for row in v for x in row) and r.json()["max"] > 0
     t = c.get("/api/agent/tools").json(); assert {x["name"] for x in t["tools"]} == {"plan_route", "simulate", "fuel_check", "twist_check", "final_answer"} and "plan_route(" in t["system_prompt"]
     s = c.post("/api/agent/stream", json={"request": "Use A* to plan the delivery route.", "level": 1, "validation": True, "seed": 3})
-    ev = [__import__("json").loads(l)["event"] for l in s.text.strip().split("\n")]; assert ev[0] == "start" and "llm_wait" in ev and "llm_reply" in ev and ev[-1] == "done"
+    ev = [__import__("json").loads(l)["event"] for l in s.text.strip().split("\n")]; assert ev[0] in ("compile", "start") and "llm_wait" in ev and "llm_reply" in ev and ev[-1] == "done"
 
 
 def test_instance_params_follow_the_map():
@@ -113,3 +115,13 @@ def test_tower_graphs_render_and_are_cached():
         r = c.get(f"/api/tower/graph/{name}"); assert r.status_code == 200 and r.content[:4] == sig
     r = c.get("/api/tower/graph/t3_risk.png"); assert c.get("/api/tower/graph/t3_risk.png", headers={"if-none-match": r.headers["etag"]}).status_code == 304
     assert c.get("/api/tower/graph/nope.png").status_code == 404
+
+
+def test_dispatcher_streams_every_step_live():
+    """Task 4 dispatcher: one request streams prompt, reply, check, tool, observation, then done (the page shows them as they happen)."""
+    import json
+    from fastapi.testclient import TestClient
+    from api.server import app
+    c = TestClient(app); r = c.post("/api/tower/dispatch/run", json={"text": "is the east corridor risky now?", "llm": None})
+    ev = [json.loads(l)["event"] for l in r.text.splitlines() if l.strip()]
+    assert ev[0] == "prompt" and "reply" in ev and "check" in ev and "tool" in ev and "observation" in ev and ev[-1] == "done"

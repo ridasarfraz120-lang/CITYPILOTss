@@ -32,12 +32,10 @@ def test_csp_both_methods_give_valid_schedules():
 
 
 def test_csp_proves_infeasible_instance():
-    S = T.settings
-    for k in range(40):
-        parcels = make_parcels(INST, S, T.planner, S["stress_parcels"], T.seed + k)
-        r = FleetCSP(parcels, S, T.planner, T.L, allow_base=0.5, max_factor=1.2).backtracking(node_limit=20000)
-        if not r["success"] and not r["aborted"]: return
-    raise AssertionError("expected at least one provably infeasible instance")
+    from algorithms.tower.csp import find_infeasible
+    S = T.settings; parcels, n = find_infeasible(INST, S, T.planner, T.L, T.seed)
+    r = FleetCSP(parcels, S, T.planner, T.L, allow_base=0.5, max_factor=1.2).backtracking(node_limit=20000, time_limit=5)
+    assert not r["success"] and not r["aborted"]                      # backtracking finished and proved that no schedule exists
 
 
 def test_alpha_beta_equals_minimax_and_prunes():

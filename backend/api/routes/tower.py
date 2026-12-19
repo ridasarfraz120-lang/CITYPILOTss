@@ -6,7 +6,7 @@ from data import loader as D
 from algorithms.tower import settings as TS
 from algorithms.tower.state import get_tower
 from algorithms.tower import csp as C, risk as R, rival_task as RT, simulation as SIM, dispatcher as DISP
-from algorithms.tower.csp import FleetCSP, make_parcels
+from algorithms.tower.csp import FleetCSP, make_parcels, find_infeasible
 from ..schemas import LLMConfig
 from ..core import current, to_py
 
@@ -94,9 +94,9 @@ def schedule():
 
 # ---------------- Task 1 ----------------
 @router.get("/api/tower/rival/report")
-def rival_report(games: int = 40, arena: int = RT.DEFAULT_ARENA, rival: str = ""):
-    inst = current(); rv = rival if rival in RT.RIVAL_TYPES else ""
-    return stamped(cached(("rival", games, arena, rv), lambda: RT.rival_report(inst, games=max(30, min(100, games)), max_depth=6, arena=arena, rival_type=rv or None)))
+def rival_report(games: int = 40, arena: int = RT.DEFAULT_ARENA, rival: str = "", slip: float | None = None):
+    inst = current(); rv = rival if rival in RT.RIVAL_TYPES else ""; sl = None if slip is None else round(max(0.0, min(0.5, slip)), 2)
+    return stamped(cached(("rival", games, arena, rv, sl), lambda: RT.rival_report(inst, games=max(30, min(100, games)), max_depth=6, arena=arena, rival_type=rv or None, slip=sl)))
 
 
 @router.get("/api/tower/rival/trace")
@@ -105,13 +105,13 @@ def rival_trace(seed: int = 1, slip: float | None = None, arena: int = RT.DEFAUL
 
 
 @router.get("/api/tower/rival/run")
-def rival_run(games: int = 40, arena: int = RT.DEFAULT_ARENA, rival: str = ""):
+def rival_run(games: int = 40, arena: int = RT.DEFAULT_ARENA, rival: str = "", slip: float | None = None):
     """Streams the games one by one (one JSON line each) so the page can show them and fill its tables while they are played."""
     import json
     from fastapi.responses import StreamingResponse
     inst = current(); games = max(5, min(100, games))
     def gen():
-        for e in RT.stream_games(inst, games=games, arena=arena, rival_type=rival or None): yield json.dumps(e) + "\n"
+        for e in RT.stream_games(inst, games=games, arena=arena, rival_type=rival or None, slip=None if slip is None else max(0.0, min(0.5, slip))): yield json.dumps(e) + "\n"
     return StreamingResponse(gen(), media_type="application/x-ndjson", headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
 
 
@@ -133,10 +133,7 @@ def _compare_plan(t):
     for name, parcels, kw in (("daily", daily, {}), ("stress", stress, {"allow_base": 0.9, "max_factor": 1.3})):
         for method in ("backtracking", "min-conflicts"):
             items.append({"instance": name, "parcels": parcels, "method": method, "kw": kw, "node_limit": 200000, "time_limit": 15, "max_steps": 40000, "kind": ""})
-    for k in range(40):                                      # an over-constrained day: backtracking proves it has no solution
-        tight = make_parcels(t.inst, S, t.planner, S["stress_parcels"], t.seed + k)
-        probe = FleetCSP(tight, S, t.planner, t.L, allow_base=0.5, max_factor=1.2).backtracking(node_limit=20000, time_limit=5)
-        if not probe["success"] and not probe["aborted"]: break
+    tight, _n = find_infeasible(t.inst, S, t.planner, t.L, t.seed)         # an over-constrained day: backtracking proves it has no solution
     for method in ("backtracking", "min-conflicts"):
         items.append({"instance": "over-constrained (no solution)", "parcels": tight, "method": method, "kw": {"allow_base": 0.5, "max_factor": 1.2}, "node_limit": 200000, "time_limit": 10, "max_steps": 8000, "kind": "over"})
     big = make_parcels(t.inst, S, t.planner, 115, t.seed + 7)
@@ -185,7 +182,7 @@ def _threaded(fn):
 
 
 @router.get("/api/tower/csp/run")
-def csp_run(mode: str = "solve", instance: str = "daily", method: str = "backtracking", seed: int = 0):
+def csp_run(mode: str = "solve", instance: str = "daily", method: str = "backtracking", seed: int = 0, n: int | None = None, day: int = 0):
     """Streams a solver run, one JSON line per step (mode=solve), or all eight comparison runs one after the other (mode=compare)."""
     import json
     from fastapi.responses import StreamingResponse
@@ -195,9 +192,11 @@ def csp_run(mode: str = "solve", instance: str = "daily", method: str = "backtra
     def gen_solve():
         yield {"event": "preparing", "text": "Building the parcels and the distance table"}
         daily, stress, _ = _csp_instances(t)
-        parcels, kw = (daily, {}) if instance == "daily" else (stress, {"allow_base": 0.9, "max_factor": 1.3})
+        parcels, kw = (daily, {}) if instance == "daily" else (stress, {"allow_base": 0.9, "max_factor": 1.3}); label = instance
+        if n:                                                  # the page chose its own number of parcels and a random day: a new instance, same rules
+            nn = max(6, min(150, int(n))); parcels = make_parcels(t.inst, S, t.planner, nn, t.seed + int(day)); kw = {} if nn <= S["parcels_per_day"] else {"allow_base": 0.9, "max_factor": 1.3}; label = f"custom ({nn} parcels, day {int(day)})"
         csp = FleetCSP(parcels, S, t.planner, t.L, **kw)
-        yield {"event": "start", "instance": instance, "method": method, "parcels": parcels, "vehicles": S["vehicles"], "slots": S["time_slots"], "L": t.L, "bays": S["charging_bays"],
+        yield {"event": "start", "instance": label, "method": method, "parcels": parcels, "vehicles": S["vehicles"], "slots": S["time_slots"], "L": t.L, "bays": S["charging_bays"],
                "domains": [len(d) for d in csp.domains], "max_per_vehicle": csp.max_per}
         def work(progress):
             return csp.backtracking(node_limit=200000, time_limit=15, progress=progress) if method == "backtracking" else csp.min_conflicts(seed=seed, time_limit=15, progress=progress)
@@ -270,7 +269,7 @@ def risk_query(req: RiskQueryReq):
 
 
 @router.get("/api/tower/risk/run")
-def risk_run(repeats: int = 30):
+def risk_run(repeats: int = 30, records: int | None = None):
     """Streams Task 3 live (one JSON line per step): learning by counting, each exact answer with its sampling estimate settling, explaining away, then the repeated-sampling table."""
     import json
     from fastapi.responses import StreamingResponse
@@ -280,7 +279,7 @@ def risk_run(repeats: int = 30):
 
     def gen():
         try:
-            for e in R.stream_risk(m, repeats=repeats, situations=sit): yield json.dumps(e) + "\n"
+            for e in R.stream_risk(m, repeats=repeats, situations=sit, records=None if not records else max(1000, min(60000, records))): yield json.dumps(e) + "\n"
         except Exception as e: yield json.dumps({"event": "error", "message": f"{type(e).__name__}: {e}"}) + "\n"
     return StreamingResponse(gen(), media_type="application/x-ndjson", headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
 
@@ -399,3 +398,51 @@ def dispatch_suite(req: SuiteReq):
     except Exception as e: return {"error": str(e)}
     t = tower(); t.reset()
     return stamped(DISP.run_suite(t, llm))
+
+
+def _stream_post(work_fn):
+    """Runs work_fn(progress) in a thread and streams every reported event as one JSON line, so the page shows the dispatcher while it works."""
+    import json
+    from fastapi.responses import StreamingResponse
+    dump = lambda e: json.dumps(to_py(e)) + "\n"
+
+    def gen():
+        for ev in _threaded(work_fn):
+            if ev["event"] == "_error": yield dump({"event": "error", "message": ev["message"]}); return
+            if ev["event"] == "_result": yield dump({"event": "done", "result": stamped(ev["result"])}); return
+            yield dump(ev)
+    return StreamingResponse(gen(), media_type="application/x-ndjson", headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
+
+
+@router.post("/api/tower/dispatch/run")
+def dispatch_run(req: DispatchReq):
+    """One request, live: prompt sent, LLM reply, validator verdict, tool run, observation."""
+    try: llm = _llm(req.llm)
+    except Exception as e: return {"error": str(e)}
+    t = tower()
+    return _stream_post(lambda progress: DISP.dispatch(t, req.text, llm, on_event=progress))
+
+
+@router.post("/api/tower/dispatch/suite/run")
+def dispatch_suite_run(req: SuiteReq):
+    """The 10 test requests, live: every request streams its steps, and the running totals update after each one."""
+    try: llm = _llm(req.llm)
+    except Exception as e: return {"error": str(e)}
+    t = tower(); t.reset()
+    return _stream_post(lambda progress: DISP.run_suite(t, llm, on_event=progress))
+
+
+@router.get("/api/tower/lambda/run")
+def lambda_run(days: int = 12, events: bool = True):
+    """Task 4 lambda sweep, live: one line per simulated day; the row of the lambda being simulated is refreshed day by day."""
+    import json
+    from fastapi.responses import StreamingResponse
+    t = tower(); days = max(6, min(30, days)); dump = lambda e: json.dumps(to_py(e)) + "\n"
+
+    def gen():
+        yield dump({"event": "start", "days": days, "default_lambda": t.settings["risk_factor"]})
+        for ev in _threaded(lambda progress: SIM.lambda_sweep(t.inst, t.settings, t.model, days=days, events=events, on_step=progress)):
+            if ev["event"] == "_error": yield dump({"event": "error", "message": ev["message"]}); return
+            if ev["event"] == "_result": yield dump({"event": "done", "result": {**ev["result"], "stamp": D.stamp(t.inst)}}); return
+            yield dump(ev)
+    return StreamingResponse(gen(), media_type="application/x-ndjson", headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})

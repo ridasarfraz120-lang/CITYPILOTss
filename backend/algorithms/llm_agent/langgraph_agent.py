@@ -22,7 +22,7 @@ from pydantic import BaseModel
 from algorithms.search import DeliveryProblem, run_algorithm, simulate_execution
 from algorithms.world.terrain import TERRAIN_NAMES
 from .llm_client import LLMError
-from .validator import validate_call
+from .validator import normalize_args, validate_call
 
 
 # =====================================================================================================================
@@ -57,10 +57,11 @@ def make_nodes(llm, ctx, use_validation=True, max_steps=7):
 
     def validate(s):
         """Check the proposed call BEFORE it runs: known tool, known arguments, real stops, request constraints not ignored."""
-        d = s["pending"]; args = d.get("args") or {}
+        d = s["pending"]; args, notes = normalize_args(d.get("action"), d.get("args") or {}, s["request"])
+        if use_validation and notes: d = {**d, "args": args, "thought": (d.get("thought", "") + "  [auto-corrected: " + "; ".join(notes) + "]").strip()}
         if not use_validation: return {"route": "act"}
         errs = validate_call(ctx, d.get("action"), args, s["request"])
-        if not errs: return {"route": "act"}
+        if not errs: return {"route": "act", "pending": d}
         entry = {"step": s["step"], "thought": d.get("thought", ""), "action": d.get("action"), "args": args,
                  "observation": "VALIDATION REJECTED: " + "; ".join(errs), "data": None, "rejected": True}
         inv = s["invalid"] + [{"action": d.get("action"), "errors": errs}]
@@ -75,6 +76,10 @@ def make_nodes(llm, ctx, use_validation=True, max_steps=7):
             entry["observation"] = "final answer"; return {"trace": s["trace"] + [entry], "done": True, "answer": args, "route": "end"}
         try:
             data = run_tool(ctx, action, args); entry["data"] = data; entry["observation"] = json.dumps(data)
+            if any(t.get("action") == action and t.get("args") == args and not t.get("rejected") for t in s["trace"]):
+                entry["observation"] += "  HINT: this exact call already ran and gave the same result. Do not repeat it: call final_answer and explain the result to the user."
+            elif isinstance(data, dict) and data.get("found") is False:
+                entry["observation"] += "  HINT: no plan exists for these constraints. Do not retry the same call: call final_answer and say it is impossible and why."
         except Exception as e:
             entry["observation"] = f"Error: {type(e).__name__}: {e}"
         route = "end" if s["step"] >= max_steps else "think"
@@ -92,6 +97,8 @@ def system_prompt():
             "Tools you may call:\n" + tool_list_text() + "\n"
             "Stops are numbered from 1. "
             "Call plan_route first (copy every constraint of the request into its arguments), then other tools only if the request needs them, then final_answer. "
+            "Write algorithm as exactly astar, ucs, bfs or greedy (A* is astar). Only set twists the request names. "
+            "If an observation says found=false, relaxed=true or repeats an earlier one, do not repeat the call: give final_answer and explain it. "
             "If the request names a budget and the plan cost is known, set within_budget to true/false in final_answer.")
 
 
@@ -182,7 +189,7 @@ class Context:
 def _constraints(ctx, args):
     stops = [tuple(s) for s in ctx.instance["delivery_stops"]]
     order = [stops[i - 1] for i in (args.get("order") or ([args["first_stop"]] if args.get("first_stop") else []))]
-    cons = {"order": order, "forbidden_codes": {TERRAIN_NAMES[t] for t in (args.get("avoid_terrain") or [])}}
+    cons = {"order": order, "forbidden_codes": set() if args.get("soft_avoid") else {TERRAIN_NAMES[t] for t in (args.get("avoid_terrain") or [])}}   # soft_avoid: the hard ban was impossible, see _soft_avoid_plan
     if args.get("fuel_capacity"): cons["fuel_capacity"] = int(args["fuel_capacity"])
     return cons
 
@@ -200,6 +207,9 @@ def tool_plan_route(ctx, algorithm="astar", first_stop=None, order=None, avoid_t
         res = run_algorithm(problem, ALGOS_MAP[algorithm], "ours") if algorithm in ("astar", "greedy") else run_algorithm(problem, ALGOS_MAP[algorithm])
         _PLAN_CACHE[key] = (problem, res)
     ctx.last_args, ctx.last_problem, ctx.last_result = args, problem, res
+    if not res.found_solution and args.get("avoid_terrain"):
+        soft = _soft_avoid_plan(ctx, args, algorithm, twists)
+        if soft: return soft
     if not res.found_solution:
         return {"found": False, "message": "no feasible route under these constraints"}
     state, order_seen = problem.get_start_state(), []
@@ -209,6 +219,29 @@ def tool_plan_route(ctx, algorithm="astar", first_stop=None, order=None, avoid_t
         state = nxt
     return {"found": True, "cost": float(res.solution_cost), "moves": len(res.action_list), "nodes_expanded": res.nodes_expanded,
             "delivery_order": order_seen, "algorithm": algorithm}
+
+
+def _soft_avoid_plan(ctx, args, algorithm, twists, penalty=30.0):
+    """'Avoid X' as a HARD ban can make a map impossible (here: every stop lies behind mud). Then plan again with X made very expensive (x30) instead of forbidden,
+    so the route uses as little of X as possible, and tell the LLM plainly that the hard ban is impossible. The reported cost is the REAL cost."""
+    inst = ctx.instance; names = set(args.get("avoid_terrain") or []); codes = {TERRAIN_NAMES[n] for n in names if n in TERRAIN_NAMES}
+    costs = {int(k): v for k, v in inst["terrain_costs"].items()}
+    soft_inst = dict(inst, terrain_costs={k: (v * penalty if k in codes else v) for k, v in costs.items()})
+    cons = _constraints(ctx, dict(args, avoid_terrain=[]))
+    soft = DeliveryProblem(soft_inst, twists=twists or (), constraints=cons)
+    res = run_algorithm(soft, ALGOS_MAP[args["algorithm"]], "ours") if args["algorithm"] in ("astar", "greedy") else run_algorithm(soft, ALGOS_MAP[args["algorithm"]])
+    if not res.found_solution: return None
+    real = DeliveryProblem(inst, twists=twists or (), constraints=cons); state = real.get_start_state(); cost = 0.0; avoided_cells = 0; order_seen = []
+    grid = np.asarray(inst["terrain_grid"])
+    for a in res.action_list:
+        nxt = {x: (st, c) for x, st, c in real.get_successors(state)}[a]; cost += float(nxt[1])
+        for cell in nxt[0][2] - state[2]: order_seen.append(stops_idx(ctx, cell))
+        state = nxt[0]; avoided_cells += int(int(grid[state[0], state[1]]) in codes)
+    res.solution_cost = cost                                  # the REAL cost, not the penalised one used for the search
+    ctx.last_args, ctx.last_problem, ctx.last_result = dict(args, soft_avoid=True), real, res
+    return {"found": True, "relaxed": True, "cost": cost, "moves": len(res.action_list), "nodes_expanded": res.nodes_expanded, "delivery_order": order_seen, "algorithm": args["algorithm"],
+            "message": f"avoiding {sorted(names)} completely is impossible on this map (the stops cannot be reached without it). This route uses the least possible: {avoided_cells} cell(s) of it.",
+            "cells_of_avoided_terrain": avoided_cells}
 
 
 def tool_simulate(ctx, slip_probability=0.2):

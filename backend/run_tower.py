@@ -54,9 +54,7 @@ def main():
             csp = FleetCSP(parcels, S, T.planner, T.L, **kw); r = csp.backtracking(time_limit=20) if method == "backtracking" else csp.min_conflicts(seed=T.seed, time_limit=20)
             rows.append({"instance": name, "parcels": n, "method": method, "solved": r["success"], "assignments_tried": r["assignments_tried"], "seconds": r["seconds"], "rule_violations": len(csp.check(r["assignment"])) if r["success"] else "n/a"})
             print(rows[-1])
-    for k in range(40):                                  # an over-constrained day: backtracking proves that no schedule exists
-        tight = make_parcels(inst, S, T.planner, S["stress_parcels"], T.seed + k)
-        if (lambda r: not r["success"] and not r["aborted"])(FleetCSP(tight, S, T.planner, T.L, allow_base=0.5, max_factor=1.2).backtracking(node_limit=20000, time_limit=5)): break
+    tight, _n = C.find_infeasible(inst, S, T.planner, T.L, T.seed)          # an over-constrained day: backtracking proves that no schedule exists
     big = make_parcels(inst, S, T.planner, 115, T.seed + 7)
     for name, parcels, kw, lim in (("over-constrained", tight, {"allow_base": 0.5, "max_factor": 1.2}, 10), ("scaling (115 parcels)", big, {"allow_base": 1.2, "max_factor": 1.3}, 10)):
         for method in ("backtracking", "min-conflicts"):
