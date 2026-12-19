@@ -6,7 +6,7 @@ import numpy as np
 from ..game import rival_game as RG
 from ..game.alphabeta import alpha_beta, alpha_beta_best_agent_move, pruning_table
 from ..game.minimax import minimax
-from ..game.play_games import rival_choose_move, play_many, summarise, tune_weights, wilson_ci
+from ..game.play_games import rival_choose_move, play_many, summarise as _summarise, tune_weights, wilson_ci
 
 
 ARENA_SIZES = (7, 9, 11, 13)
@@ -26,7 +26,15 @@ def arena_instance(inst, size=None):
 
 
 RIVAL_TYPES = tuple(RG.RIVAL_TYPE_WEIGHTS)
+RULES_VERSION = 2          # 1: deadline added; 2: a late delivery counts as a rival win (the page warns when the server is older than this)
 DEADLINE_SLACK = 3          # the parcel must arrive within (shortest free path + 3) turns; a late delivery counts as a loss for the vehicle ("not delivered in time")
+
+
+def summarise(label, outs, turns, slips):
+    """Task 1 rule: a delivery after the deadline is LOST (the rival wins by delay, which is how a blocker wins). 'late' = the part of the losses that came from the deadline."""
+    late = outs.count("draw"); outs = ["loss" if o == "draw" else o for o in outs]; row = _summarise(label, outs, turns, slips)
+    lo, hi = wilson_ci(late, len(outs)); row["late_rate"] = round(late / len(outs), 3); row["late_ci"] = [round(lo, 3), round(hi, 3)]; row["lost_late"] = late
+    return row
 
 
 def deadline_of(g, a0, slack=DEADLINE_SLACK):
@@ -75,10 +83,10 @@ def rival_report(inst, games=40, seed=None, max_depth=5, tune_games=6, arena=Non
         rgt = RG.RivalGame(g.window_size, g.parcel_cell, RG.RIVAL_TYPE_WEIGHTS[t], g.blocked_cells); rng = random.Random(seed); o, tu, sl, why = [], [], [], []
         for _ in range(games):
             a_, b_, c_, fr_ = play_one_traced(g, rgt, a0, r0, 3, inst["rival_depth_limit"], slip, rng, deadline_of(g, a0)[0]); o.append(a_); tu.append(b_); sl.append(c_)
-            if a_ == "loss": why.append(_loss_reason(fr_))
-        row = summarise(t, o, tu, sl); row["rival"] = t; row["lost_caught"] = why.count("caught"); row["lost_parcel"] = why.count("parcel"); by_rival.append(row)
+            if a_ in ("loss", "draw"): why.append(_loss_reason(fr_))
+        row = summarise(t, o, tu, sl); row["rival"] = t; row["lost_caught"] = why.count("caught"); row["lost_parcel"] = why.count("parcel"); row["lost_late"] = why.count("late"); by_rival.append(row)
     tuning = tune_weights(g.window_size, g.parcel_cell, g.blocked_cells, rg, a0, r0, slip, seed + 1, 3, inst["rival_depth_limit"], games=tune_games, max_turns=deadline_of(g, a0)[0])
-    return {"arena": g.window_size, "walls": len(g.blocked_cells), "rival_type": inst["rival_type"], "rival_depth": inst["rival_depth_limit"], "slip": slip, "deadline": deadline_of(g, a0)[0], "shortest": deadline_of(g, a0)[1], "slack": DEADLINE_SLACK, "weights": inst["evaluation_weights"],
+    return {"arena": g.window_size, "walls": len(g.blocked_cells), "rival_type": inst["rival_type"], "rival_depth": inst["rival_depth_limit"], "slip": slip, "rules_version": RULES_VERSION, "deadline": deadline_of(g, a0)[0], "shortest": deadline_of(g, a0)[1], "slack": DEADLINE_SLACK, "weights": inst["evaluation_weights"],
             "rival_weights": RG.RIVAL_TYPE_WEIGHTS[inst["rival_type"]], "pruning": table, "summary": main, "by_slip": by_slip, "by_agent_depth": by_depth, "by_rival": by_rival, "instance_rival": own,
             "tuning": tuning[:8], "tuning_best": tuning[0], "seconds": round(time.time() - t0, 2),
             "features": ["race_lead (rival distance to parcel minus ours)", "keep_away (distance to the rival)", "progress (negative distance to the parcel)", "mobility (free neighbouring cells)"]}
@@ -108,13 +116,15 @@ def play_trace(inst, seed=1, slip=None, depth=3, arena=None, rival_type=None):
         frames.append(fr)
         if "event" in fr: break
     else:
-        frames[-1]["event"] = "draw"
+        frames[-1]["event"] = "loss"; frames[-1]["late"] = True          # the deadline passed: the rival wins by delay
     return {"window": g.window_size, "parcel": list(g.parcel_cell), "blocked": [list(b) for b in g.blocked_cells], "frames": frames,
             "origin": list(inst.get("game_window_origin", (0, 0))), "rival_type": inst["rival_type"], "deadline": dl, "shortest": d0}
 
 
 def _loss_reason(frames):
-    f = frames[-1]; return "caught" if f["agent"] == f["rival"] else "parcel"
+    f = frames[-1]
+    if f.get("late"): return "late"
+    return "caught" if f["agent"] == f["rival"] else "parcel"
 
 
 def play_one_traced(g, rg, a, r, agent_depth, rival_depth, slip, rng, max_turns=40):
@@ -133,7 +143,7 @@ def play_one_traced(g, rg, a, r, agent_depth, rival_depth, slip, rng, max_turns=
         if rg.is_terminal(a, r): fr["event"] = "win" if rg.terminal_value(a, r) > 0 else "loss"
         frames.append(fr)
         if "event" in fr: return fr["event"], turn, slips, frames
-    frames[-1]["event"] = "draw"; return "draw", max_turns, slips, frames
+    frames[-1]["event"] = "loss"; frames[-1]["late"] = True; return "draw", max_turns, slips, frames      # "draw" is turned into a loss with reason "late" by summarise() and _loss_reason()
 
 
 def _row(label, outs, turns, slips):
@@ -151,7 +161,7 @@ def stream_games(inst, games=40, arena=None, rival_type=None, seed=None, slip=No
     for i in range(games):
         o, t, s_, frames = play_one_traced(g, rg, a0, r0, 3, rd, slip, rng, dl)
         outs.append(o); turns.append(t); sl.append(s_)
-        yield {"event": "game", "i": i, "outcome": o, "reason": _loss_reason(frames) if o == "loss" else None, "turns": t, "slips": s_, "frames": frames, "summary": _row(f"slip={slip}", outs, turns, sl)}
+        yield {"event": "game", "i": i, "outcome": "loss" if o == "draw" else o, "reason": _loss_reason(frames) if o in ("loss", "draw") else None, "turns": t, "slips": s_, "frames": frames, "summary": _row(f"slip={slip}", outs, turns, sl)}
 
     def table(phase, settings):
         for key, kw in settings:
@@ -159,7 +169,7 @@ def stream_games(inst, games=40, arena=None, rival_type=None, seed=None, slip=No
             for i in range(games):
                 o, t, s_, fr = play_one_traced(g, kw.get("rg", rg), a0, r0, kw.get("depth", 3), rd, kw.get("slip", slip), rng, dl)
                 outs.append(o); turns.append(t); sl.append(s_)
-                if o == "loss": why.append(_loss_reason(fr))
+                if o in ("loss", "draw"): why.append(_loss_reason(fr))
                 row = summarise(str(key), outs, turns, sl); row["key"] = key; row["lost_caught"] = why.count("caught"); row["lost_parcel"] = why.count("parcel")
                 yield {"event": "row", "phase": phase, "key": key, "i": i + 1, "n": games, "row": row}
     yield from table("slip", [(x, {"slip": x}) for x in (0.0, slip, 0.3)])
