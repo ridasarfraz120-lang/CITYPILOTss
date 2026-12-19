@@ -1,7 +1,7 @@
 # Asjid Siddique (511847) | Ibrahim Masood (511880)
 depth,minimax_nodes,alphabeta_no_ordering,alphabeta_our_ordering,saved_pct_no_ordering,saved_pct_our_ordering,root_value
-2,7,6,6,14.3,14.3,10.0
-3,13,10,10,23.1,23.1,13.5
-4,31,20,18,35.5,41.9,9.5
-5,73,38,30,47.9,58.9,12.0
-6,192,75,53,60.9,72.4,8.0
+2,3,3,3,0.0,0.0,6.5
+3,6,6,6,0.0,0.0,9.5
+4,15,11,11,26.7,26.7,5.5
+5,36,20,20,44.4,44.4,9.0
+6,85,39,33,54.1,61.2,5.0

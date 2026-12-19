@@ -30,9 +30,9 @@
     256,
     256
    ],
-   "loop_ms": 14.87728032333333,
-   "vectorised_ms": 0.057071380000005924,
-   "speedup": 260.67847532917176
+   "loop_ms": 17.721749346666606,
+   "vectorised_ms": 0.08388536666672053,
+   "speedup": 211.26151140371994
   },
   "peas": {
    "Performance": "Total travel cost (sum of terrain costs plus the penalties of the active twists) to deliver every parcel; stay within the fuel limit; win the race against the rival; minimise replans.",
@@ -79,8 +79,8 @@
     "nodes_expanded": 232,
     "stored_states": 259,
     "largest_frontier": 28,
-    "runtime_ms": 3.45,
-    "peak_memory_KB": 45.6
+    "runtime_ms": 4.79,
+    "peak_memory_KB": 45.5
    },
    {
     "algorithm": "DFS",
@@ -90,7 +90,7 @@
     "nodes_expanded": 82,
     "stored_states": 0,
     "largest_frontier": 37,
-    "runtime_ms": 0.96,
+    "runtime_ms": 1.14,
     "peak_memory_KB": 19.7
    },
    {
@@ -101,7 +101,7 @@
     "nodes_expanded": 234,
     "stored_states": 275,
     "largest_frontier": 42,
-    "runtime_ms": 3.41,
+    "runtime_ms": 4.15,
     "peak_memory_KB": 34.5
    },
    {
@@ -112,7 +112,7 @@
     "nodes_expanded": 571,
     "stored_states": 0,
     "largest_frontier": 25,
-    "runtime_ms": 6.79,
+    "runtime_ms": 8.5,
     "peak_memory_KB": 12.2
    },
    {
@@ -123,8 +123,8 @@
     "nodes_expanded": 85186,
     "stored_states": 19,
     "largest_frontier": 19,
-    "runtime_ms": 1058.05,
-    "peak_memory_KB": 42.5
+    "runtime_ms": 1456.1,
+    "peak_memory_KB": 34.3
    },
    {
     "algorithm": "Greedy [ours]",
@@ -134,8 +134,8 @@
     "nodes_expanded": 20,
     "stored_states": 31,
     "largest_frontier": 12,
-    "runtime_ms": 2.98,
-    "peak_memory_KB": 19.7
+    "runtime_ms": 3.61,
+    "peak_memory_KB": 19.9
    },
    {
     "algorithm": "A* [ours]",
@@ -145,7 +145,7 @@
     "nodes_expanded": 33,
     "stored_states": 52,
     "largest_frontier": 20,
-    "runtime_ms": 0.86,
+    "runtime_ms": 1.07,
     "peak_memory_KB": 13.6
    },
    {
@@ -156,7 +156,7 @@
     "nodes_expanded": 169,
     "stored_states": 189,
     "largest_frontier": 26,
-    "runtime_ms": 3.06,
+    "runtime_ms": 4.29,
     "peak_memory_KB": 20.3
    },
    {
@@ -167,7 +167,7 @@
     "nodes_expanded": 136,
     "stored_states": 170,
     "largest_frontier": 37,
-    "runtime_ms": 2.91,
+    "runtime_ms": 4.0,
     "peak_memory_KB": 20.8
    },
    {
@@ -178,7 +178,7 @@
     "nodes_expanded": 100,
     "stored_states": 140,
     "largest_frontier": 41,
-    "runtime_ms": 1.94,
+    "runtime_ms": 2.82,
     "peak_memory_KB": 21.5
    },
    {
@@ -189,7 +189,7 @@
     "nodes_expanded": 85,
     "stored_states": 120,
     "largest_frontier": 38,
-    "runtime_ms": 1.74,
+    "runtime_ms": 4.07,
     "peak_memory_KB": 16.7
    }
   ],
@@ -202,7 +202,7 @@
    "ids_states_stored": 19,
    "ids_nodes": 85186,
    "astar_nodes": 33,
-   "ids_peak_kb": 36.4,
+   "ids_peak_kb": 39.4,
    "astar_peak_kb": 7.9
   },
   "memory_sweep": [
@@ -339,8 +339,8 @@
     "nodes_expanded": 6549,
     "stored_states": 6820,
     "largest_frontier": 313,
-    "runtime_ms": 109.17,
-    "peak_memory_KB": 988.4,
+    "runtime_ms": 232.82,
+    "peak_memory_KB": 988.7,
     "twists": "no twists"
    },
    {
@@ -351,8 +351,8 @@
     "nodes_expanded": 1174,
     "stored_states": 1344,
     "largest_frontier": 180,
-    "runtime_ms": 31.17,
-    "peak_memory_KB": 207.9,
+    "runtime_ms": 54.13,
+    "peak_memory_KB": 283.9,
     "twists": "no twists"
    },
    {
@@ -363,8 +363,8 @@
     "nodes_expanded": 1537,
     "stored_states": 1720,
     "largest_frontier": 204,
-    "runtime_ms": 121.32,
-    "peak_memory_KB": 243.0,
+    "runtime_ms": 56.66,
+    "peak_memory_KB": 208.0,
     "twists": "no twists"
    },
    {
@@ -375,8 +375,8 @@
     "nodes_expanded": 3064,
     "stored_states": 3319,
     "largest_frontier": 279,
-    "runtime_ms": 78.86,
-    "peak_memory_KB": 492.6,
+    "runtime_ms": 98.72,
+    "peak_memory_KB": 473.4,
     "twists": "no twists"
    },
    {
@@ -387,8 +387,8 @@
     "nodes_expanded": 232,
     "stored_states": 338,
     "largest_frontier": 107,
-    "runtime_ms": 4.52,
-    "peak_memory_KB": 137.8,
+    "runtime_ms": 5.42,
+    "peak_memory_KB": 137.7,
     "twists": "no twists"
    },
    {
@@ -399,7 +399,7 @@
     "nodes_expanded": 2537,
     "stored_states": 6336,
     "largest_frontier": 666,
-    "runtime_ms": 121.01,
+    "runtime_ms": 157.84,
     "peak_memory_KB": 1672.9,
     "twists": "fuel (assigned)"
    },
@@ -411,7 +411,7 @@
     "nodes_expanded": 3340,
     "stored_states": 8319,
     "largest_frontier": 965,
-    "runtime_ms": 176.47,
+    "runtime_ms": 193.36,
     "peak_memory_KB": 1757.0,
     "twists": "fuel (assigned)"
    },
@@ -423,7 +423,7 @@
     "nodes_expanded": 35633,
     "stored_states": 43647,
     "largest_frontier": 8015,
-    "runtime_ms": 1088.22,
+    "runtime_ms": 1282.12,
     "peak_memory_KB": 9956.1,
     "twists": "fuel (assigned)"
    },
@@ -435,7 +435,7 @@
     "nodes_expanded": 6605,
     "stored_states": 6866,
     "largest_frontier": 295,
-    "runtime_ms": 111.39,
+    "runtime_ms": 147.16,
     "peak_memory_KB": 985.1,
     "twists": "wind_drift (assigned)"
    },
@@ -447,7 +447,7 @@
     "nodes_expanded": 1444,
     "stored_states": 1618,
     "largest_frontier": 185,
-    "runtime_ms": 41.49,
+    "runtime_ms": 78.5,
     "peak_memory_KB": 309.3,
     "twists": "wind_drift (assigned)"
    },
@@ -459,7 +459,7 @@
     "nodes_expanded": 1916,
     "stored_states": 2166,
     "largest_frontier": 264,
-    "runtime_ms": 52.09,
+    "runtime_ms": 92.2,
     "peak_memory_KB": 244.8,
     "twists": "wind_drift (assigned)"
    },
@@ -471,7 +471,7 @@
     "nodes_expanded": 3331,
     "stored_states": 3645,
     "largest_frontier": 336,
-    "runtime_ms": 84.69,
+    "runtime_ms": 99.7,
     "peak_memory_KB": 517.6,
     "twists": "wind_drift (assigned)"
    },
@@ -483,7 +483,7 @@
     "nodes_expanded": 232,
     "stored_states": 338,
     "largest_frontier": 107,
-    "runtime_ms": 4.43,
+    "runtime_ms": 5.23,
     "peak_memory_KB": 65.7,
     "twists": "wind_drift (assigned)"
    },
@@ -495,7 +495,7 @@
     "nodes_expanded": 5491,
     "stored_states": 5757,
     "largest_frontier": 268,
-    "runtime_ms": 97.95,
+    "runtime_ms": 120.32,
     "peak_memory_KB": 968.0,
     "twists": "traffic (3rd twist)"
    },
@@ -507,7 +507,7 @@
     "nodes_expanded": 490,
     "stored_states": 595,
     "largest_frontier": 113,
-    "runtime_ms": 60.82,
+    "runtime_ms": 72.2,
     "peak_memory_KB": 335.8,
     "twists": "traffic (3rd twist)"
    },
@@ -519,7 +519,7 @@
     "nodes_expanded": 1079,
     "stored_states": 1230,
     "largest_frontier": 164,
-    "runtime_ms": 27.18,
+    "runtime_ms": 32.92,
     "peak_memory_KB": 127.8,
     "twists": "traffic (3rd twist)"
    },
@@ -531,7 +531,7 @@
     "nodes_expanded": 2519,
     "stored_states": 2745,
     "largest_frontier": 241,
-    "runtime_ms": 66.34,
+    "runtime_ms": 78.74,
     "peak_memory_KB": 449.4,
     "twists": "traffic (3rd twist)"
    },
@@ -543,7 +543,7 @@
     "nodes_expanded": 117,
     "stored_states": 199,
     "largest_frontier": 83,
-    "runtime_ms": 2.13,
+    "runtime_ms": 2.62,
     "peak_memory_KB": 26.5,
     "twists": "traffic (3rd twist)"
    },
@@ -555,7 +555,7 @@
     "nodes_expanded": 37011,
     "stored_states": 38713,
     "largest_frontier": 1932,
-    "runtime_ms": 874.34,
+    "runtime_ms": 1445.35,
     "peak_memory_KB": 5959.3,
     "twists": "rush_hour (optional)"
    },
@@ -567,8 +567,8 @@
     "nodes_expanded": 8214,
     "stored_states": 9216,
     "largest_frontier": 1174,
-    "runtime_ms": 326.4,
-    "peak_memory_KB": 1745.7,
+    "runtime_ms": 525.64,
+    "peak_memory_KB": 1767.0,
     "twists": "rush_hour (optional)"
    },
    {
@@ -579,7 +579,7 @@
     "nodes_expanded": 10340,
     "stored_states": 11697,
     "largest_frontier": 1563,
-    "runtime_ms": 339.84,
+    "runtime_ms": 564.16,
     "peak_memory_KB": 2392.4,
     "twists": "rush_hour (optional)"
    },
@@ -591,7 +591,7 @@
     "nodes_expanded": 18449,
     "stored_states": 19998,
     "largest_frontier": 1830,
-    "runtime_ms": 616.79,
+    "runtime_ms": 1034.43,
     "peak_memory_KB": 3333.0,
     "twists": "rush_hour (optional)"
    },
@@ -603,7 +603,7 @@
     "nodes_expanded": 1021,
     "stored_states": 1410,
     "largest_frontier": 390,
-    "runtime_ms": 20.53,
+    "runtime_ms": 34.44,
     "peak_memory_KB": 254.9,
     "twists": "rush_hour (optional)"
    },
@@ -615,7 +615,7 @@
     "nodes_expanded": 2609,
     "stored_states": 5933,
     "largest_frontier": 977,
-    "runtime_ms": 106.28,
+    "runtime_ms": 189.74,
     "peak_memory_KB": 1497.7,
     "twists": "fuel+wind+traffic"
    }
@@ -1127,12 +1127,12 @@
     "nodes": "1345.7 \u00b1 147.2",
     "nodes_mean": 1345.7,
     "nodes_hw": 147.18697705937822,
-    "runtime_ms": "20.5 \u00b1 2.3",
-    "runtime_ms_mean": 20.460698599999223,
-    "runtime_ms_hw": 2.318321070231429,
+    "runtime_ms": "28.4 \u00b1 5.1",
+    "runtime_ms_mean": 28.428647000002154,
+    "runtime_ms_hw": 5.116836811072308,
     "peak_KB": "164.2 \u00b1 17.3",
-    "peak_KB_mean": 164.23046875,
-    "peak_KB_hw": 17.266708926259266,
+    "peak_KB_mean": 164.225,
+    "peak_KB_hw": 17.26903068018768,
     "cost": "38.3 \u00b1 2.8",
     "cost_mean": 38.3,
     "cost_hw": 2.7738511656904428
@@ -1144,12 +1144,12 @@
     "nodes": "83.8 \u00b1 24.2",
     "nodes_mean": 83.83333333333333,
     "nodes_hw": 24.200692094679262,
-    "runtime_ms": "12.3 \u00b1 0.6",
-    "runtime_ms_mean": 12.30709499999847,
-    "runtime_ms_hw": 0.6275502180261427,
-    "peak_KB": "73.6 \u00b1 5.0",
-    "peak_KB_mean": 73.61875,
-    "peak_KB_hw": 4.954697252748836,
+    "runtime_ms": "16.7 \u00b1 2.3",
+    "runtime_ms_mean": 16.656494533329653,
+    "runtime_ms_hw": 2.2731853769538293,
+    "peak_KB": "73.5 \u00b1 5.0",
+    "peak_KB_mean": 73.51744791666667,
+    "peak_KB_hw": 4.9638920746271,
     "cost": "38.3 \u00b1 2.8",
     "cost_mean": 38.3,
     "cost_hw": 2.7738511656904428
@@ -1161,12 +1161,12 @@
     "nodes": "130.8 \u00b1 34.7",
     "nodes_mean": 130.83333333333334,
     "nodes_hw": 34.74318498695897,
-    "runtime_ms": "6.2 \u00b1 1.5",
-    "runtime_ms_mean": 6.186541300000196,
-    "runtime_ms_hw": 1.5132063280091181,
+    "runtime_ms": "8.7 \u00b1 2.8",
+    "runtime_ms_mean": 8.681925033333945,
+    "runtime_ms_hw": 2.8205663844727935,
     "peak_KB": "34.9 \u00b1 6.6",
-    "peak_KB_mean": 34.919270833333336,
-    "peak_KB_hw": 6.5919750778291375,
+    "peak_KB_mean": 34.911458333333336,
+    "peak_KB_hw": 6.594261983131412,
     "cost": "38.3 \u00b1 2.8",
     "cost_mean": 38.3,
     "cost_hw": 2.7738511656904428
@@ -1178,12 +1178,12 @@
     "nodes": "407.9 \u00b1 81.0",
     "nodes_mean": 407.9,
     "nodes_hw": 80.95616506313473,
-    "runtime_ms": "10.1 \u00b1 2.0",
-    "runtime_ms_mean": 10.083919299999877,
-    "runtime_ms_hw": 2.0179438158768677,
+    "runtime_ms": "13.8 \u00b1 3.1",
+    "runtime_ms_mean": 13.830866300001313,
+    "runtime_ms_hw": 3.0879648566586178,
     "peak_KB": "69.3 \u00b1 11.0",
-    "peak_KB_mean": 69.32838541666666,
-    "peak_KB_hw": 11.015378108074383,
+    "peak_KB_mean": 69.32057291666666,
+    "peak_KB_hw": 11.015784930620374,
     "cost": "38.3 \u00b1 2.8",
     "cost_mean": 38.3,
     "cost_hw": 2.7738511656904428
@@ -1195,12 +1195,12 @@
     "nodes": "815.3 \u00b1 106.4",
     "nodes_mean": 815.2666666666667,
     "nodes_hw": 106.42917155271294,
-    "runtime_ms": "19.6 \u00b1 2.6",
-    "runtime_ms_mean": 19.56894600000017,
-    "runtime_ms_hw": 2.5537708508526182,
-    "peak_KB": "117.7 \u00b1 15.7",
-    "peak_KB_mean": 117.73515625,
-    "peak_KB_hw": 15.744488292248466,
+    "runtime_ms": "27.2 \u00b1 4.8",
+    "runtime_ms_mean": 27.24455223333185,
+    "runtime_ms_hw": 4.754356906438236,
+    "peak_KB": "117.8 \u00b1 15.7",
+    "peak_KB_mean": 117.7984375,
+    "peak_KB_hw": 15.742838082284745,
     "cost": "38.3 \u00b1 2.8",
     "cost_mean": 38.3,
     "cost_hw": 2.7738511656904428
@@ -1212,12 +1212,12 @@
     "nodes": "40.6 \u00b1 4.2",
     "nodes_mean": 40.6,
     "nodes_hw": 4.196746794768571,
-    "runtime_ms": "1.3 \u00b1 0.1",
-    "runtime_ms_mean": 1.282324466667717,
-    "runtime_ms_hw": 0.11208945013406393,
+    "runtime_ms": "1.8 \u00b1 0.3",
+    "runtime_ms_mean": 1.8107561666691179,
+    "runtime_ms_hw": 0.29028752814985725,
     "peak_KB": "19.8 \u00b1 2.1",
-    "peak_KB_mean": 19.834114583333335,
-    "peak_KB_hw": 2.1437600485022026,
+    "peak_KB_mean": 19.826302083333335,
+    "peak_KB_hw": 2.1442928914544974,
     "cost": "43.4 \u00b1 3.4",
     "cost_mean": 43.4,
     "cost_hw": 3.4090921836582893
@@ -1229,12 +1229,12 @@
     "nodes": "91.1 \u00b1 28.6",
     "nodes_mean": 91.1,
     "nodes_hw": 28.64972487171807,
-    "runtime_ms": "3.6 \u00b1 1.1",
-    "runtime_ms_mean": 3.572351900001062,
-    "runtime_ms_hw": 1.0557620683127613,
-    "peak_KB": "60.8 \u00b1 16.1",
-    "peak_KB_mean": 60.83828125,
-    "peak_KB_hw": 16.130295080784673,
+    "runtime_ms": "4.9 \u00b1 1.8",
+    "runtime_ms_mean": 4.899182066662888,
+    "runtime_ms_hw": 1.803293224345674,
+    "peak_KB": "60.8 \u00b1 16.2",
+    "peak_KB_mean": 60.83046875,
+    "peak_KB_hw": 16.190210757520983,
     "cost": "38.3 \u00b1 2.8",
     "cost_mean": 38.3,
     "cost_hw": 2.7738511656904428
@@ -1246,12 +1246,12 @@
     "nodes": "164.3 \u00b1 31.7",
     "nodes_mean": 164.3,
     "nodes_hw": 31.71552518541799,
-    "runtime_ms": "4.6 \u00b1 0.8",
-    "runtime_ms_mean": 4.602387666668524,
-    "runtime_ms_hw": 0.835759587980468,
+    "runtime_ms": "6.6 \u00b1 1.8",
+    "runtime_ms_mean": 6.6252239666662645,
+    "runtime_ms_hw": 1.8332529563122388,
     "peak_KB": "54.8 \u00b1 9.4",
-    "peak_KB_mean": 54.834895833333334,
-    "peak_KB_hw": 9.44833662107435,
+    "peak_KB_mean": 54.827083333333334,
+    "peak_KB_hw": 9.449399126014049,
     "cost": "45.5 \u00b1 3.4",
     "cost_mean": 45.53333333333333,
     "cost_hw": 3.3880601386972855
@@ -1263,12 +1263,12 @@
     "nodes": "644.2 \u00b1 170.0",
     "nodes_mean": 644.2,
     "nodes_hw": 170.03540098386463,
-    "runtime_ms": "18.2 \u00b1 4.6",
-    "runtime_ms_mean": 18.24180293333389,
-    "runtime_ms_hw": 4.554800971845933,
+    "runtime_ms": "25.0 \u00b1 6.8",
+    "runtime_ms_mean": 25.033790500001867,
+    "runtime_ms_hw": 6.781779283620401,
     "peak_KB": "179.1 \u00b1 38.3",
-    "peak_KB_mean": 179.14453125,
-    "peak_KB_hw": 38.293187920725856,
+    "peak_KB_mean": 179.13671875,
+    "peak_KB_hw": 38.29489646446009,
     "cost": "50.4 \u00b1 3.5",
     "cost_mean": 50.4,
     "cost_hw": 3.4885558729500916
@@ -1946,7 +1946,6 @@
     "llm_validated_calls": 1.0,
     "llm_validated_cost": 165.0,
     "llm_validated_incidents": [
-     "invented_args",
      "wrong_tool"
     ]
    },
@@ -2024,18 +2023,18 @@
     "id": 6,
     "level": 2,
     "request": "Avoid mud while delivering everything.",
-    "direct_cost": null,
+    "direct_cost": 253.0,
     "direct_calls": 1,
     "llm_raw_success": 1.0,
     "llm_raw_calls": 1.6,
-    "llm_raw_cost": null,
+    "llm_raw_cost": 253.0,
     "llm_raw_incidents": [
      "invented_args",
      "wrong_tool"
     ],
     "llm_validated_success": 1.0,
     "llm_validated_calls": 1.0,
-    "llm_validated_cost": null,
+    "llm_validated_cost": 253.0,
     "llm_validated_incidents": [
      "invented_args"
     ]
@@ -2082,20 +2081,20 @@
     "id": 9,
     "level": 3,
     "request": "Deliver stop 3 first, avoid mud, and use A*.",
-    "direct_cost": null,
+    "direct_cost": 335.0,
     "direct_calls": 1,
     "llm_raw_success": 1.0,
     "llm_raw_calls": 1.2,
-    "llm_raw_cost": null,
+    "llm_raw_cost": 335.0,
     "llm_raw_incidents": [
      "invented_args"
     ],
-    "llm_validated_success": 1.0,
+    "llm_validated_success": 0.9,
     "llm_validated_calls": 1.0,
-    "llm_validated_cost": null,
+    "llm_validated_cost": 335.0,
     "llm_validated_incidents": [
+     "failed:algorithm differs from request",
      "ignored_constraint",
-     "invented_args",
      "wrong_tool"
     ]
    },
@@ -2141,18 +2140,18 @@
     "id": 12,
     "level": 3,
     "request": "Avoid ford and simulate the delivery with slip probability 0.3.",
-    "direct_cost": null,
-    "direct_calls": 1,
+    "direct_cost": 201.0,
+    "direct_calls": 2,
     "llm_raw_success": 1.0,
     "llm_raw_calls": 2.6,
-    "llm_raw_cost": null,
+    "llm_raw_cost": 201.0,
     "llm_raw_incidents": [
      "invented_args",
      "wrong_tool"
     ],
-    "llm_validated_success": 0.0,
-    "llm_validated_calls": 1.0,
-    "llm_validated_cost": null,
+    "llm_validated_success": 0.9,
+    "llm_validated_calls": 1.9,
+    "llm_validated_cost": 201.0,
     "llm_validated_incidents": [
      "failed:did not simulate",
      "wrong_tool"
@@ -2199,7 +2198,6 @@
     "llm_validated_cost": 236.0,
     "llm_validated_incidents": [
      "ignored_constraint",
-     "invented_args",
      "wrong_tool"
     ]
    },
@@ -2227,18 +2225,18 @@
     "id": 16,
     "level": 4,
     "request": "Avoid mud, respect the fuel limit, and deliver stop 2 first.",
-    "direct_cost": null,
+    "direct_cost": 254.0,
     "direct_calls": 1,
     "llm_raw_success": 0.8,
     "llm_raw_calls": 1.2,
-    "llm_raw_cost": 165.0,
+    "llm_raw_cost": 236.2,
     "llm_raw_incidents": [
      "failed:first_stop differs from request",
      "wrong_tool"
     ],
     "llm_validated_success": 1.0,
     "llm_validated_calls": 1.0,
-    "llm_validated_cost": null,
+    "llm_validated_cost": 254.0,
     "llm_validated_incidents": [
      "ignored_constraint",
      "invented_args",
@@ -2249,19 +2247,18 @@
     "id": 17,
     "level": 5,
     "request": "Deliver stop 3 first, avoid mud, respect the fuel limit, then simulate with slip probability 0.2.",
-    "direct_cost": null,
-    "direct_calls": 1,
+    "direct_cost": 335.0,
+    "direct_calls": 2,
     "llm_raw_success": 0.8,
     "llm_raw_calls": 2.3,
-    "llm_raw_cost": 165.0,
+    "llm_raw_cost": 301.0,
     "llm_raw_incidents": [
      "failed:first_stop differs from request",
-     "invented_args",
-     "wrong_tool"
+     "invented_args"
     ],
-    "llm_validated_success": 0.0,
-    "llm_validated_calls": 1.0,
-    "llm_validated_cost": null,
+    "llm_validated_success": 0.7,
+    "llm_validated_calls": 1.7,
+    "llm_validated_cost": 335.0,
     "llm_validated_incidents": [
      "failed:did not simulate",
      "ignored_constraint",
@@ -2272,11 +2269,11 @@
     "id": 18,
     "level": 5,
     "request": "Visit stop 2 then stop 3, avoid ford, and use A* with wind drift.",
-    "direct_cost": null,
+    "direct_cost": 366.0,
     "direct_calls": 1,
     "llm_raw_success": 0.4,
     "llm_raw_calls": 1.6,
-    "llm_raw_cost": 165.0,
+    "llm_raw_cost": 254.33,
     "llm_raw_incidents": [
      "failed:no final answer",
      "failed:order differs from request",
@@ -2284,7 +2281,7 @@
     ],
     "llm_validated_success": 1.0,
     "llm_validated_calls": 1.0,
-    "llm_validated_cost": null,
+    "llm_validated_cost": 366.0,
     "llm_validated_incidents": [
      "ignored_constraint",
      "invented_args",
@@ -2295,21 +2292,20 @@
     "id": 19,
     "level": 5,
     "request": "Use UCS with rush hour and traffic, deliver stop 1 first, avoid mud, and check the fuel.",
-    "direct_cost": null,
-    "direct_calls": 1,
+    "direct_cost": 469.0,
+    "direct_calls": 2,
     "llm_raw_success": 0.7,
     "llm_raw_calls": 2.5,
-    "llm_raw_cost": 165.0,
+    "llm_raw_cost": 377.8,
     "llm_raw_incidents": [
      "failed:first_stop differs from request",
      "invented_args",
      "wrong_tool"
     ],
-    "llm_validated_success": 0.0,
-    "llm_validated_calls": 1.0,
-    "llm_validated_cost": null,
+    "llm_validated_success": 1.0,
+    "llm_validated_calls": 2.0,
+    "llm_validated_cost": 469.0,
     "llm_validated_incidents": [
-     "failed:did not check fuel",
      "ignored_constraint",
      "invented_args",
      "wrong_tool"
@@ -2337,12 +2333,12 @@
   ],
   "summary": {
    "direct": {
-    "success_rate": 0.65,
+    "success_rate": 1.0,
     "ci95": [
-     0.433,
-     0.819
+     0.839,
+     1.0
     ],
-    "avg_tool_calls": 1.15
+    "avg_tool_calls": 1.3
    },
    "llm_raw": {
     "success_rate": 0.9,
@@ -2353,22 +2349,22 @@
     "avg_tool_calls": 1.65
    },
    "llm_validated": {
-    "success_rate": 0.85,
+    "success_rate": 0.975,
     "ci95": [
-     0.794,
-     0.893
+     0.943,
+     0.989
     ],
-    "avg_tool_calls": 1.15
+    "avg_tool_calls": 1.28
    }
   },
   "incident_counts": {
    "llm_validated": {
-    "wrong_tool": 52,
-    "invented_args": 19,
-    "ignored_constraint": 15
+    "wrong_tool": 26,
+    "ignored_constraint": 15,
+    "invented_args": 11
    },
    "llm_raw": {
-    "wrong_tool": 55,
+    "wrong_tool": 30,
     "invented_args": 40
    }
   },
@@ -2786,10 +2782,22 @@
       ]
      },
      "data": {
-      "found": false,
-      "message": "no feasible route under these constraints"
+      "found": true,
+      "relaxed": true,
+      "cost": 335.0,
+      "moves": 150,
+      "nodes_expanded": 1215,
+      "delivery_order": [
+       3,
+       4,
+       2,
+       1
+      ],
+      "algorithm": "astar",
+      "message": "avoiding ['mud'] completely is impossible on this map (the stops cannot be reached without it). This route uses the least possible: 2 cell(s) of it.",
+      "cells_of_avoided_terrain": 2
      },
-     "observation": "{\"found\": false, \"message\": \"no feasible route under these constraints\"}"
+     "observation": "{\"found\": true, \"relaxed\": true, \"cost\": 335.0, \"moves\": 150, \"nodes_expanded\": 1215, \"delivery_order\": [3, 4, 2, 1], \"algorithm\": \"astar\", \"message\": \"avoiding ['mud'] completely is impossible on this map (the stops cannot be reached without it). This route uses the least possible: 2 cell(s) of it.\", \"cells_of_avoided_terrain\": 2}"
     },
     {
      "step": 3,
@@ -2798,8 +2806,14 @@
      "args": {
       "slip_probability": 0.2
      },
-     "data": null,
-     "observation": "Error: RuntimeError: simulate needs a successful plan_route first"
+     "data": {
+      "completed": true,
+      "cost": 246.0,
+      "slips": 22,
+      "replans": 22,
+      "steps": 128
+     },
+     "observation": "{\"completed\": true, \"cost\": 246.0, \"slips\": 22, \"replans\": 22, \"steps\": 128}"
     },
     {
      "step": 4,
@@ -2813,7 +2827,7 @@
      "observation": "final answer"
     }
    ],
-   "llm_validated_17_fail": [
+   "llm_validated_17": [
     {
      "step": 1,
      "thought": "First I need a route, so I call plan_route with the constraints from the request.",
@@ -2828,14 +2842,66 @@
       ]
      },
      "data": {
-      "found": false,
-      "message": "no feasible route under these constraints"
+      "found": true,
+      "relaxed": true,
+      "cost": 335.0,
+      "moves": 150,
+      "nodes_expanded": 1215,
+      "delivery_order": [
+       3,
+       4,
+       2,
+       1
+      ],
+      "algorithm": "astar",
+      "message": "avoiding ['mud'] completely is impossible on this map (the stops cannot be reached without it). This route uses the least possible: 2 cell(s) of it.",
+      "cells_of_avoided_terrain": 2
      },
-     "observation": "{\"found\": false, \"message\": \"no feasible route under these constraints\"}"
+     "observation": "{\"found\": true, \"relaxed\": true, \"cost\": 335.0, \"moves\": 150, \"nodes_expanded\": 1215, \"delivery_order\": [3, 4, 2, 1], \"algorithm\": \"astar\", \"message\": \"avoiding ['mud'] completely is impossible on this map (the stops cannot be reached without it). This route uses the least possible: 2 cell(s) of it.\", \"cells_of_avoided_terrain\": 2}"
     },
     {
      "step": 2,
      "thought": "The request wants the delivery simulated with slips.",
+     "action": "simulate",
+     "args": {
+      "slip_probability": 0.2
+     },
+     "data": {
+      "completed": true,
+      "cost": 219.0,
+      "slips": 15,
+      "replans": 15,
+      "steps": 112
+     },
+     "observation": "{\"completed\": true, \"cost\": 219.0, \"slips\": 15, \"replans\": 15, \"steps\": 112}"
+    },
+    {
+     "step": 3,
+     "thought": "I have what I need; I report the result.",
+     "action": "final_answer",
+     "args": {
+      "summary": "done",
+      "within_budget": null
+     },
+     "data": null,
+     "observation": "final answer"
+    }
+   ],
+   "llm_validated_17_fail": [
+    {
+     "step": 1,
+     "thought": "I read the request and choose the next tool.",
+     "action": "simulate",
+     "args": {
+      "slip_probability": 0.2
+     },
+     "observation": "VALIDATION REJECTED: simulate needs a successful plan_route first",
+     "data": null,
+     "rejected": true
+    },
+    {
+     "step": 2,
+     "thought": "I read the request and choose the next tool.",
      "action": "simulate",
      "args": {
       "slip_probability": 0.2
@@ -2846,6 +2912,37 @@
     },
     {
      "step": 3,
+     "thought": "The tool/validator says my last call was wrong; I fix the arguments.",
+     "action": "plan_route",
+     "args": {
+      "first_stop": 3,
+      "avoid_terrain": [
+       "mud"
+      ],
+      "twists": [
+       "fuel"
+      ]
+     },
+     "data": {
+      "found": true,
+      "relaxed": true,
+      "cost": 335.0,
+      "moves": 150,
+      "nodes_expanded": 1215,
+      "delivery_order": [
+       3,
+       4,
+       2,
+       1
+      ],
+      "algorithm": "astar",
+      "message": "avoiding ['mud'] completely is impossible on this map (the stops cannot be reached without it). This route uses the least possible: 2 cell(s) of it.",
+      "cells_of_avoided_terrain": 2
+     },
+     "observation": "{\"found\": true, \"relaxed\": true, \"cost\": 335.0, \"moves\": 150, \"nodes_expanded\": 1215, \"delivery_order\": [3, 4, 2, 1], \"algorithm\": \"astar\", \"message\": \"avoiding ['mud'] completely is impossible on this map (the stops cannot be reached without it). This route uses the least possible: 2 cell(s) of it.\", \"cells_of_avoided_terrain\": 2}"
+    },
+    {
+     "step": 4,
      "thought": "I have what I need; I report the result.",
      "action": "final_answer",
      "args": {
@@ -2864,5 +2961,5 @@
   "aborted": false,
   "llm_errors": []
  },
- "runtime_seconds": 94.4
+ "runtime_seconds": 181.6
 }

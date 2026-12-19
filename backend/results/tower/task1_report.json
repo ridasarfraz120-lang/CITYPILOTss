@@ -1,11 +1,14 @@
 {
  "stamp": "Asjid Siddique (511847) | Ibrahim Masood (511880)",
  "data": {
-  "arena": 11,
-  "walls": 23,
+  "arena": 7,
+  "walls": 3,
   "rival_type": "blocker",
   "rival_depth": 3,
   "slip": 0.28,
+  "deadline": 9,
+  "shortest": 6,
+  "slack": 3,
   "weights": {
    "race_lead": 3.0,
    "keep_away": 1.0,
@@ -22,77 +25,77 @@
   "pruning": [
    {
     "depth": 2,
-    "minimax_nodes": 7,
-    "alphabeta_no_ordering": 6,
-    "alphabeta_our_ordering": 6,
-    "saved_pct_no_ordering": 14.3,
-    "saved_pct_our_ordering": 14.3,
-    "root_value": 10.0
+    "minimax_nodes": 3,
+    "alphabeta_no_ordering": 3,
+    "alphabeta_our_ordering": 3,
+    "saved_pct_no_ordering": 0.0,
+    "saved_pct_our_ordering": 0.0,
+    "root_value": 6.5
    },
    {
     "depth": 3,
-    "minimax_nodes": 13,
-    "alphabeta_no_ordering": 10,
-    "alphabeta_our_ordering": 10,
-    "saved_pct_no_ordering": 23.1,
-    "saved_pct_our_ordering": 23.1,
-    "root_value": 13.5
-   },
-   {
-    "depth": 4,
-    "minimax_nodes": 31,
-    "alphabeta_no_ordering": 20,
-    "alphabeta_our_ordering": 18,
-    "saved_pct_no_ordering": 35.5,
-    "saved_pct_our_ordering": 41.9,
+    "minimax_nodes": 6,
+    "alphabeta_no_ordering": 6,
+    "alphabeta_our_ordering": 6,
+    "saved_pct_no_ordering": 0.0,
+    "saved_pct_our_ordering": 0.0,
     "root_value": 9.5
    },
    {
+    "depth": 4,
+    "minimax_nodes": 15,
+    "alphabeta_no_ordering": 11,
+    "alphabeta_our_ordering": 11,
+    "saved_pct_no_ordering": 26.7,
+    "saved_pct_our_ordering": 26.7,
+    "root_value": 5.5
+   },
+   {
     "depth": 5,
-    "minimax_nodes": 73,
-    "alphabeta_no_ordering": 38,
-    "alphabeta_our_ordering": 30,
-    "saved_pct_no_ordering": 47.9,
-    "saved_pct_our_ordering": 58.9,
-    "root_value": 12.0
+    "minimax_nodes": 36,
+    "alphabeta_no_ordering": 20,
+    "alphabeta_our_ordering": 20,
+    "saved_pct_no_ordering": 44.4,
+    "saved_pct_our_ordering": 44.4,
+    "root_value": 9.0
    },
    {
     "depth": 6,
-    "minimax_nodes": 192,
-    "alphabeta_no_ordering": 75,
-    "alphabeta_our_ordering": 53,
-    "saved_pct_no_ordering": 60.9,
-    "saved_pct_our_ordering": 72.4,
-    "root_value": 8.0
+    "minimax_nodes": 85,
+    "alphabeta_no_ordering": 39,
+    "alphabeta_our_ordering": 33,
+    "saved_pct_no_ordering": 54.1,
+    "saved_pct_our_ordering": 61.2,
+    "root_value": 5.0
    }
   ],
   "summary": {
    "setting": "slip=0.28",
    "games": 40,
-   "win_rate": 0.95,
+   "win_rate": 0.575,
    "win_ci": [
-    0.835,
-    0.986
+    0.422,
+    0.715
    ],
-   "draw_rate": 0.05,
+   "draw_rate": 0.425,
    "draw_ci": [
-    0.014,
-    0.165
+    0.285,
+    0.578
    ],
    "loss_rate": 0.0,
    "loss_ci": [
     0.0,
     0.088
    ],
-   "avg_turns": 21.0,
-   "avg_slips_replans": 5.78,
-   "games_with_replan": 39,
-   "replan_rate": 0.975,
-   "total_replans": 231,
+   "avg_turns": 7.88,
+   "avg_slips_replans": 2.0,
+   "games_with_replan": 34,
+   "replan_rate": 0.85,
+   "total_replans": 80,
    "replans_per_game_ci": [
-    5.775,
-    4.647,
-    6.903
+    2.0,
+    1.562,
+    2.438
    ]
   },
   "by_slip": [
@@ -114,52 +117,52 @@
      0.0,
      0.088
     ],
-    "avg_turns": 10.0,
+    "avg_turns": 6.0,
     "avg_slips_replans": 0.0,
     "slip": 0.0
    },
    {
     "setting": "slip=0.28",
     "games": 40,
-    "win_rate": 0.95,
+    "win_rate": 0.575,
     "win_ci": [
-     0.835,
-     0.986
+     0.422,
+     0.715
     ],
-    "draw_rate": 0.05,
+    "draw_rate": 0.425,
     "draw_ci": [
-     0.014,
-     0.165
+     0.285,
+     0.578
     ],
     "loss_rate": 0.0,
     "loss_ci": [
      0.0,
      0.088
     ],
-    "avg_turns": 21.0,
-    "avg_slips_replans": 5.78,
+    "avg_turns": 7.88,
+    "avg_slips_replans": 2.0,
     "slip": 0.28
    },
    {
     "setting": "slip=0.3",
     "games": 40,
-    "win_rate": 0.925,
+    "win_rate": 0.6,
     "win_ci": [
-     0.801,
-     0.974
+     0.446,
+     0.737
     ],
-    "draw_rate": 0.075,
+    "draw_rate": 0.4,
     "draw_ci": [
-     0.026,
-     0.199
+     0.263,
+     0.554
     ],
     "loss_rate": 0.0,
     "loss_ci": [
      0.0,
      0.088
     ],
-    "avg_turns": 22.75,
-    "avg_slips_replans": 6.75,
+    "avg_turns": 7.9,
+    "avg_slips_replans": 2.0,
     "slip": 0.3
    }
   ],
@@ -167,89 +170,89 @@
    {
     "setting": "our depth 1",
     "games": 40,
-    "win_rate": 1.0,
+    "win_rate": 0.575,
     "win_ci": [
-     0.912,
-     1.0
+     0.422,
+     0.715
     ],
-    "draw_rate": 0.0,
+    "draw_rate": 0.425,
     "draw_ci": [
-     0.0,
-     0.088
+     0.285,
+     0.578
     ],
     "loss_rate": 0.0,
     "loss_ci": [
      0.0,
      0.088
     ],
-    "avg_turns": 20.65,
-    "avg_slips_replans": 5.83,
+    "avg_turns": 7.88,
+    "avg_slips_replans": 2.0,
     "agent_depth": 1
    },
    {
     "setting": "our depth 2",
     "games": 40,
-    "win_rate": 0.95,
+    "win_rate": 0.575,
     "win_ci": [
-     0.835,
-     0.986
+     0.422,
+     0.715
     ],
-    "draw_rate": 0.05,
+    "draw_rate": 0.425,
     "draw_ci": [
-     0.014,
-     0.165
+     0.285,
+     0.578
     ],
     "loss_rate": 0.0,
     "loss_ci": [
      0.0,
      0.088
     ],
-    "avg_turns": 21.0,
-    "avg_slips_replans": 5.85,
+    "avg_turns": 7.88,
+    "avg_slips_replans": 2.0,
     "agent_depth": 2
    },
    {
     "setting": "our depth 3",
     "games": 40,
-    "win_rate": 0.95,
+    "win_rate": 0.575,
     "win_ci": [
-     0.835,
-     0.986
+     0.422,
+     0.715
     ],
-    "draw_rate": 0.05,
+    "draw_rate": 0.425,
     "draw_ci": [
-     0.014,
-     0.165
+     0.285,
+     0.578
     ],
     "loss_rate": 0.0,
     "loss_ci": [
      0.0,
      0.088
     ],
-    "avg_turns": 21.0,
-    "avg_slips_replans": 5.78,
+    "avg_turns": 7.88,
+    "avg_slips_replans": 2.0,
     "agent_depth": 3
    },
    {
     "setting": "our depth 4",
     "games": 40,
-    "win_rate": 1.0,
+    "win_rate": 0.575,
     "win_ci": [
-     0.912,
-     1.0
+     0.422,
+     0.715
     ],
-    "draw_rate": 0.0,
+    "draw_rate": 0.425,
     "draw_ci": [
-     0.0,
-     0.088
+     0.285,
+     0.578
     ],
     "loss_rate": 0.0,
     "loss_ci": [
      0.0,
      0.088
     ],
-    "avg_turns": 19.65,
-    "avg_slips_replans": 5.38,
+    "avg_turns": 7.88,
+    "avg_slips_replans": 2.0,
     "agent_depth": 4
    }
   ],
@@ -257,71 +260,71 @@
    {
     "setting": "chaser",
     "games": 40,
-    "win_rate": 0.25,
+    "win_rate": 0.575,
     "win_ci": [
+     0.422,
+     0.715
+    ],
+    "draw_rate": 0.25,
+    "draw_ci": [
      0.142,
      0.402
     ],
-    "draw_rate": 0.0,
-    "draw_ci": [
-     0.0,
-     0.088
-    ],
-    "loss_rate": 0.75,
+    "loss_rate": 0.175,
     "loss_ci": [
-     0.598,
-     0.858
+     0.087,
+     0.32
     ],
-    "avg_turns": 17.85,
-    "avg_slips_replans": 4.78,
+    "avg_turns": 7.62,
+    "avg_slips_replans": 1.75,
     "rival": "chaser",
-    "lost_caught": 30,
+    "lost_caught": 7,
     "lost_parcel": 0
    },
    {
     "setting": "interceptor",
     "games": 40,
-    "win_rate": 0.075,
+    "win_rate": 0.35,
     "win_ci": [
-     0.026,
-     0.199
+     0.221,
+     0.505
     ],
     "draw_rate": 0.0,
     "draw_ci": [
      0.0,
      0.088
     ],
-    "loss_rate": 0.925,
+    "loss_rate": 0.65,
     "loss_ci": [
-     0.801,
-     0.974
+     0.495,
+     0.779
     ],
-    "avg_turns": 10.0,
-    "avg_slips_replans": 2.65,
+    "avg_turns": 6.0,
+    "avg_slips_replans": 1.35,
     "rival": "interceptor",
     "lost_caught": 0,
-    "lost_parcel": 37
+    "lost_parcel": 26
    },
    {
     "setting": "blocker",
     "games": 40,
-    "win_rate": 0.95,
+    "win_rate": 0.575,
     "win_ci": [
-     0.835,
-     0.986
+     0.422,
+     0.715
     ],
-    "draw_rate": 0.05,
+    "draw_rate": 0.425,
     "draw_ci": [
-     0.014,
-     0.165
+     0.285,
+     0.578
     ],
     "loss_rate": 0.0,
     "loss_ci": [
      0.0,
      0.088
     ],
-    "avg_turns": 21.0,
-    "avg_slips_replans": 5.78,
+    "avg_turns": 7.88,
+    "avg_slips_replans": 2.0,
     "rival": "blocker",
     "lost_caught": 0,
     "lost_parcel": 0
@@ -331,87 +334,87 @@
   "tuning": [
    {
     "race_lead": 1.0,
-    "keep_away": 1.5,
+    "keep_away": 0.5,
+    "progress": 0.5,
+    "mobility": 0.0,
+    "win_rate": 0.8333333333333334,
+    "loss_rate": 0.0,
+    "avg_turns": 7.5
+   },
+   {
+    "race_lead": 1.0,
+    "keep_away": 0.5,
     "progress": 0.5,
     "mobility": 0.5,
-    "win_rate": 1.0,
+    "win_rate": 0.8333333333333334,
     "loss_rate": 0.0,
-    "avg_turns": 22.0
-   },
-   {
-    "race_lead": 1.0,
-    "keep_away": 0.5,
-    "progress": 0.5,
-    "mobility": 0.0,
-    "win_rate": 1.0,
-    "loss_rate": 0.0,
-    "avg_turns": 23.33
+    "avg_turns": 7.5
    },
    {
     "race_lead": 1.0,
     "keep_away": 0.5,
     "progress": 1.5,
     "mobility": 0.0,
-    "win_rate": 1.0,
+    "win_rate": 0.8333333333333334,
     "loss_rate": 0.0,
-    "avg_turns": 23.33
+    "avg_turns": 7.5
+   },
+   {
+    "race_lead": 1.0,
+    "keep_away": 0.5,
+    "progress": 1.5,
+    "mobility": 0.5,
+    "win_rate": 0.8333333333333334,
+    "loss_rate": 0.0,
+    "avg_turns": 7.5
    },
    {
     "race_lead": 1.0,
     "keep_away": 1.5,
     "progress": 1.5,
     "mobility": 0.0,
-    "win_rate": 1.0,
+    "win_rate": 0.8333333333333334,
     "loss_rate": 0.0,
-    "avg_turns": 23.33
+    "avg_turns": 7.5
+   },
+   {
+    "race_lead": 1.0,
+    "keep_away": 1.5,
+    "progress": 1.5,
+    "mobility": 0.5,
+    "win_rate": 0.8333333333333334,
+    "loss_rate": 0.0,
+    "avg_turns": 7.5
    },
    {
     "race_lead": 3.0,
     "keep_away": 0.5,
     "progress": 0.5,
     "mobility": 0.0,
-    "win_rate": 1.0,
+    "win_rate": 0.8333333333333334,
     "loss_rate": 0.0,
-    "avg_turns": 23.33
+    "avg_turns": 7.5
    },
    {
     "race_lead": 3.0,
     "keep_away": 0.5,
-    "progress": 1.5,
-    "mobility": 0.0,
-    "win_rate": 1.0,
-    "loss_rate": 0.0,
-    "avg_turns": 23.33
-   },
-   {
-    "race_lead": 3.0,
-    "keep_away": 1.5,
     "progress": 0.5,
-    "mobility": 0.0,
-    "win_rate": 1.0,
+    "mobility": 0.5,
+    "win_rate": 0.8333333333333334,
     "loss_rate": 0.0,
-    "avg_turns": 23.33
-   },
-   {
-    "race_lead": 3.0,
-    "keep_away": 1.5,
-    "progress": 1.5,
-    "mobility": 0.0,
-    "win_rate": 1.0,
-    "loss_rate": 0.0,
-    "avg_turns": 23.33
+    "avg_turns": 7.5
    }
   ],
   "tuning_best": {
    "race_lead": 1.0,
-   "keep_away": 1.5,
+   "keep_away": 0.5,
    "progress": 0.5,
-   "mobility": 0.5,
-   "win_rate": 1.0,
+   "mobility": 0.0,
+   "win_rate": 0.8333333333333334,
    "loss_rate": 0.0,
-   "avg_turns": 22.0
+   "avg_turns": 7.5
   },
-  "seconds": 1.72,
+  "seconds": 0.74,
   "features": [
    "race_lead (rival distance to parcel minus ours)",
    "keep_away (distance to the rival)",
