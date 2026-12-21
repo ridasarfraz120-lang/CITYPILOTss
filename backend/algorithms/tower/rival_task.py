@@ -85,7 +85,7 @@ def rival_report(inst, games=40, seed=None, max_depth=5, tune_games=6, arena=Non
             a_, b_, c_, fr_ = play_one_traced(g, rgt, a0, r0, 3, inst["rival_depth_limit"], slip, rng, deadline_of(g, a0)[0]); o.append(a_); tu.append(b_); sl.append(c_)
             if a_ in ("loss", "draw"): why.append(_loss_reason(fr_))
         row = summarise(t, o, tu, sl); row["rival"] = t; row["lost_caught"] = why.count("caught"); row["lost_parcel"] = why.count("parcel"); row["lost_late"] = why.count("late"); by_rival.append(row)
-    tuning = tune_weights(g.window_size, g.parcel_cell, g.blocked_cells, rg, a0, r0, slip, seed + 1, 3, inst["rival_depth_limit"], games=tune_games, max_turns=deadline_of(g, a0)[0])
+    tuning = tune_weights(g.window_size, g.parcel_cell, g.blocked_cells, rg, a0, r0, slip, seed + 1, 3, inst["rival_depth_limit"], games=tune_games, max_turns=deadline_of(g, a0)[0], late_is_loss=True)
     return {"arena": g.window_size, "walls": len(g.blocked_cells), "rival_type": inst["rival_type"], "rival_depth": inst["rival_depth_limit"], "slip": slip, "rules_version": RULES_VERSION, "deadline": deadline_of(g, a0)[0], "shortest": deadline_of(g, a0)[1], "slack": DEADLINE_SLACK, "weights": inst["evaluation_weights"],
             "rival_weights": RG.RIVAL_TYPE_WEIGHTS[inst["rival_type"]], "pruning": table, "summary": main, "by_slip": by_slip, "by_agent_depth": by_depth, "by_rival": by_rival, "instance_rival": own,
             "tuning": tuning[:8], "tuning_best": tuning[0], "seconds": round(time.time() - t0, 2),

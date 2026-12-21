@@ -40,6 +40,10 @@ class FleetCSP:
         n = len(parcels)
         self.allow_base = allow_base; self.slot_risk = slot_risk
         self.max_per = max_per_vehicle or max(3, math.ceil(max_factor * n / len(self.vehicles)))
+        V, raw = len(self.vehicles), max_factor * n / len(self.vehicles)     # rule (f), written out for the UI
+        self.fuel_rule = (f"limit set to {self.max_per} deliveries per vehicle per day" if max_per_vehicle else
+                          f"max(3, ⌈{max_factor} × {n} parcels ÷ {V} vehicles = {raw:.2f}⌉) = {self.max_per} deliveries per vehicle per day")
+        self.fuel = None if max_per_vehicle else {"factor": max_factor, "parcels": n, "vehicles": V, "raw": raw, "limit": self.max_per}
         self.idx = {p["id"]: i for i, p in enumerate(parcels)}
         cells = [tuple(p["cell"]) for p in parcels]
         self.D = [[0.0] * n for _ in range(n)]

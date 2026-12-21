@@ -145,7 +145,7 @@ def _compare_plan(t):
 def _run_item(t, it, progress=None):
     csp = FleetCSP(it["parcels"], t.settings, t.planner, t.L, **it["kw"])
     r = csp.backtracking(node_limit=it["node_limit"], time_limit=it["time_limit"], progress=progress) if it["method"] == "backtracking" else csp.min_conflicts(seed=t.seed, max_steps=it["max_steps"], time_limit=it["time_limit"], progress=progress)
-    row = {"instance": it["instance"], "parcels": len(it["parcels"]), "method": it["method"], "success": r["success"], "assignments_tried": r["assignments_tried"], "seconds": r["seconds"],
+    row = {"instance": it["instance"], "parcels": len(it["parcels"]), "method": it["method"], "success": r["success"], "assignments_tried": r["assignments_tried"], "seconds": r["seconds"], "fuel_rule": csp.fuel_rule,
            "problems": len(csp.check(r["assignment"])) if r["success"] and it["kind"] != "over" else None}
     if it["kind"] == "over": row["note"] = "proved infeasible" if (it["method"] == "backtracking" and not r["success"] and not r["aborted"]) else "gave up at its step limit" if not r["success"] else "found a solution"
     if it["kind"] == "big": row["note"] = "" if r["success"] else ("hit the time limit" if r["aborted"] else "no solution")
@@ -197,7 +197,7 @@ def csp_run(mode: str = "solve", instance: str = "daily", method: str = "backtra
             nn = max(6, min(150, int(n))); parcels = make_parcels(t.inst, S, t.planner, nn, t.seed + int(day)); kw = {} if nn <= S["parcels_per_day"] else {"allow_base": 0.9, "max_factor": 1.3}; label = f"custom ({nn} parcels, day {int(day)})"
         csp = FleetCSP(parcels, S, t.planner, t.L, **kw)
         yield {"event": "start", "instance": label, "method": method, "parcels": parcels, "vehicles": S["vehicles"], "slots": S["time_slots"], "L": t.L, "bays": S["charging_bays"],
-               "domains": [len(d) for d in csp.domains], "max_per_vehicle": csp.max_per}
+               "domains": [len(d) for d in csp.domains], "max_per_vehicle": csp.max_per, "fuel_rule": csp.fuel_rule, "fuel": csp.fuel}
         def work(progress):
             return csp.backtracking(node_limit=200000, time_limit=15, progress=progress) if method == "backtracking" else csp.min_conflicts(seed=seed, time_limit=15, progress=progress)
         for ev in _threaded(work):
@@ -240,7 +240,7 @@ def csp_solve(req: CspReq):
     parcels, kw = (daily, {}) if req.instance == "daily" else (stress, {"allow_base": 0.9, "max_factor": 1.3})
     csp = FleetCSP(parcels, S, t.planner, t.L, **kw)
     r = csp.backtracking(node_limit=200000, time_limit=15) if req.method == "backtracking" else csp.min_conflicts(seed=req.seed, time_limit=15)
-    return stamped({"method": r["method"], "success": r["success"], "assignments_tried": r["assignments_tried"], "seconds": r["seconds"], "rows": C.schedule_rows(csp, r["assignment"]) if r["assignment"] else [],
+    return stamped({"method": r["method"], "fuel_rule": csp.fuel_rule, "fuel": csp.fuel, "success": r["success"], "assignments_tried": r["assignments_tried"], "seconds": r["seconds"], "rows": C.schedule_rows(csp, r["assignment"]) if r["assignment"] else [],
                     "problems": csp.check(r["assignment"]) if r["success"] else ["no complete schedule found"], "parcels": parcels, "vehicles": S["vehicles"], "slots": S["time_slots"], "L": t.L, "instance": req.instance})
 
 

@@ -5,12 +5,14 @@ oel_astar_cost() runs the real OEL A* on the same question, so the tests can pro
 """
 import heapq, itertools, math
 import numpy as np
+from algorithms.world.one_way import legal, one_way_map
 
 MOVES = ((-1, 0), (1, 0), (0, -1), (0, 1))
 
 
 class Planner:
-    def __init__(self, inst, risk_mult=None, closed=(), forbidden_codes=(), allow_cells=()):
+    def __init__(self, inst, risk_mult=None, closed=(), forbidden_codes=(), allow_cells=(), one_way=False):
+        self.dirs = one_way_map(inst) if one_way else {}
         grid = np.asarray(inst["terrain_grid"]); self.rows, self.cols = grid.shape
         costs = {int(k): float(v) for k, v in inst["terrain_costs"].items()}
         blocked = set(inst.get("blocked_terrain_codes", [3]))
@@ -45,7 +47,7 @@ class Planner:
                 nr, nc = r + dr, c + dc
                 if 0 <= nr < self.rows and 0 <= nc < self.cols:
                     w = self.grid[nr, nc]
-                    if w != math.inf and d + w < dist[nr, nc]:
+                    if w != math.inf and d + w < dist[nr, nc] and legal(self.dirs, (r, c), (nr, nc)):
                         dist[nr, nc] = d + w; par[(nr, nc)] = (r, c); heapq.heappush(heap, (d + w, (nr, nc)))
         self._cache[src] = (dist, par)
         return self._cache[src]
@@ -61,7 +63,7 @@ class Planner:
             w = self.grid[r, c]                      # moving into (r, c) costs w
             for dr, dc in MOVES:
                 nr, nc = r + dr, c + dc
-                if 0 <= nr < self.rows and 0 <= nc < self.cols and self.grid[nr, nc] != math.inf and d + w < dist[nr, nc]:
+                if 0 <= nr < self.rows and 0 <= nc < self.cols and self.grid[nr, nc] != math.inf and d + w < dist[nr, nc] and legal(self.dirs, (nr, nc), (r, c)):
                     dist[nr, nc] = d + w; heapq.heappush(heap, (d + w, (nr, nc)))
         self._cache[key] = dist
         return dist
@@ -72,13 +74,13 @@ class Planner:
         dist = self.to_field(target); best, bv = None, math.inf
         for dr, dc in MOVES:
             n = (pos[0] + dr, pos[1] + dc)
-            if 0 <= n[0] < self.rows and 0 <= n[1] < self.cols and self.grid[n] != math.inf:
+            if 0 <= n[0] < self.rows and 0 <= n[1] < self.cols and self.grid[n] != math.inf and legal(self.dirs, pos, n):
                 v = self.grid[n] + dist[n]
                 if v < bv: best, bv = n, v
         return best
 
     def neighbours(self, pos):
-        return [(pos[0] + dr, pos[1] + dc) for dr, dc in MOVES if 0 <= pos[0] + dr < self.rows and 0 <= pos[1] + dc < self.cols and self.grid[pos[0] + dr, pos[1] + dc] != math.inf]
+        return [(pos[0] + dr, pos[1] + dc) for dr, dc in MOVES if 0 <= pos[0] + dr < self.rows and 0 <= pos[1] + dc < self.cols and legal(self.dirs, tuple(pos), (pos[0] + dr, pos[1] + dc)) and self.grid[pos[0] + dr, pos[1] + dc] != math.inf]
 
     def cost(self, a, b):
         return float(self._field(a)[0][tuple(b)])
@@ -145,7 +147,7 @@ class Planner:
 
 def Planner_from(p, risk_mult, closed):
     q = Planner.__new__(Planner)
-    q.rows, q.cols, q.base = p.rows, p.cols, p.base
+    q.rows, q.cols, q.base, q.dirs = p.rows, p.cols, p.base, p.dirs
     q.risk_mult = None if risk_mult is None else np.asarray(risk_mult, dtype=float); q.closed = set(closed)
     q.grid = q.base * (q.risk_mult if q.risk_mult is not None else 1.0)
     for r, c in q.closed: q.grid[r, c] = np.inf

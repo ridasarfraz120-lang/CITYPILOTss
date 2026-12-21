@@ -59,12 +59,12 @@ def summarise(label, outs, turns, slips):
     return row
 
 
-def tune_weights(window, parcel, blocked, rival_game, a0, r0, slip, seed, agent_depth, rival_depth, games=10, max_turns=40):
+def tune_weights(window, parcel, blocked, rival_game, a0, r0, slip, seed, agent_depth, rival_depth, games=10, max_turns=40, late_is_loss=False):
     grid = {"race_lead": [1.0, 3.0], "keep_away": [0.5, 1.5], "progress": [0.5, 1.5], "mobility": [0.0, 0.5]}; rows = []
     for combo in itertools.product(*grid.values()):
         w = dict(zip(grid, combo)); g = RivalGame(window, parcel, w, blocked)
         outs, turns, _ = play_many(g, rival_game, a0, r0, games, slip, seed, agent_depth, rival_depth, max_turns)
-        rows.append({**w, "win_rate": outs.count("win") / games, "loss_rate": outs.count("loss") / games, "avg_turns": round(sum(turns) / games, 2)})
+        rows.append({**w, "win_rate": outs.count("win") / games, "loss_rate": (outs.count("loss") + (outs.count("draw") if late_is_loss else 0)) / games, "avg_turns": round(sum(turns) / games, 2)})
     rows.sort(key=lambda x: (-x["win_rate"], x["avg_turns"]))
     return rows
 

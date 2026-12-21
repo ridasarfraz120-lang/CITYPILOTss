@@ -3,6 +3,7 @@ import math
 import numpy as np
 import time
 import tracemalloc
+from algorithms.world.one_way import legal, one_way_map
 
 
 CUTOFF = "cutoff"
@@ -36,6 +37,7 @@ class DeliveryProblem:
         self.order_index = {c: i for i, c in enumerate(self.order)}
         self.twists = set(twists or ())
         tw = instance.get("twists", {})
+        self.dirs = one_way_map(instance) if "one_way" in self.twists else {}
         self.fuel_on, self.rush_on, self.traffic_on = "fuel" in self.twists, "rush_hour" in self.twists, "traffic" in self.twists
         self.wind_on = "wind_drift" in self.twists
         if self.wind_on:                                      # twist 2 (assigned): wind drift = cost + transition change (see get_successors and drift_state)
@@ -64,7 +66,7 @@ class DeliveryProblem:
             if d > dist[r][c]: continue
             for name, (dr, dc) in self.MOVES.items():                    # predecessor (r-dr, c-dc) moves by `name` INTO (r, c)
                 pr, pc = r - dr, c - dc
-                if not (0 <= pr < self.rows and 0 <= pc < self.cols) or self.cost_grid[pr][pc] == math.inf: continue
+                if not (0 <= pr < self.rows and 0 <= pc < self.cols) or self.cost_grid[pr][pc] == math.inf or not legal(self.dirs, (pr, pc), (r, c)): continue
                 nd = d + self.cost_grid[r][c]
                 if nd < dist[pr][pc]: dist[pr][pc] = nd; heapq.heappush(heap, (nd, pr, pc))
         return dist
@@ -86,7 +88,7 @@ class DeliveryProblem:
                 if d > dd[r][c]: continue
                 for dr, dc in self.MOVES.values():
                     pr, pc = r - dr, c - dc                                 # predecessor that moves INTO (r, c)
-                    if 0 <= pr < self.rows and 0 <= pc < self.cols and w[pr][pc] != inf:
+                    if 0 <= pr < self.rows and 0 <= pc < self.cols and w[pr][pc] != inf and legal(self.dirs, (pr, pc), (r, c)):
                         nd = d + w[r][c]
                         if nd < dd[pr][pc]: dd[pr][pc] = nd; heapq.heappush(h1, (nd, pr, pc))
             while h2:
@@ -103,7 +105,7 @@ class DeliveryProblem:
     def _tables(self):
         t = self.__dict__.get("_stop_tables")
         if t is None:
-            key = (tuple(map(tuple, self.cost_grid)), tuple(map(tuple, self.traffic)) if self.traffic_on else None, self.delivery_stops)     # a replan after a slip has the same map: reuse the tables
+            key = (tuple(map(tuple, self.cost_grid)), tuple(map(tuple, self.traffic)) if self.traffic_on else None, self.delivery_stops, tuple(sorted(self.dirs.items())))     # a replan after a slip has the same map: reuse the tables
             t = _TABLE_CACHE.get(key)
             if t is None:
                 if len(_TABLE_CACHE) >= 12: _TABLE_CACHE.pop(next(iter(_TABLE_CACHE)))
@@ -148,7 +150,7 @@ class DeliveryProblem:
             if not (0 <= nr < self.rows and 0 <= nc < self.cols):
                 continue
             base = self.cost_grid[nr][nc]
-            if base == math.inf:
+            if base == math.inf or not legal(self.dirs, (row, column), (nr, nc)):
                 continue
             head = self.headwind_extra if (self.wind_on and name == self.headwind_move) else 0       # wind drift: a headwind move costs more time
             step = base + head + (self.traffic[nr][nc] if self.traffic_on else 0)
@@ -177,7 +179,7 @@ class DeliveryProblem:
         Being pushed onto a delivery stop delivers that parcel; being pushed onto a charging station refuels."""
         if not self.wind_on: return None
         row, column, delivered, fuel, tick = state; dr, dc = self.MOVES[self.wind_dir]; nr, nc = row + dr, column + dc
-        if not (0 <= nr < self.rows and 0 <= nc < self.cols) or self.cost_grid[nr][nc] == math.inf: return None
+        if not (0 <= nr < self.rows and 0 <= nc < self.cols) or self.cost_grid[nr][nc] == math.inf or not legal(self.dirs, (row, column), (nr, nc)): return None
         nfuel = self.capacity if (self.fuel_on and (nr, nc) in self.stations) else fuel
         ndel = delivered | {(nr, nc)} if self._deliverable((nr, nc), delivered) else delivered
         return (nr, nc, ndel, nfuel, tick), 0.0
